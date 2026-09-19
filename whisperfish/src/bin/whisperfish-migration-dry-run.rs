@@ -295,7 +295,7 @@ fn main() -> Result<(), anyhow::Error> {
     );
 
     let storage = store::default_location().unwrap();
-    let original_db_location = storage.join("db").join("harbour-whisperfish.db");
+    let original_db_location = storage.join("db").join("harbour-sextant.db");
     println!("Location of the database: {:?}", original_db_location);
 
     // Copy the database to /tmp

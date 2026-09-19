@@ -20,13 +20,13 @@ WebViewPage {
 
     DBusInterface {
         id: whisperfishApp
-        service: "be.rubdos.harbour-whisperfish"
-        path: "/be/rubdos/whisperfish/captcha"
-        iface: "be.rubdos.whisperfish.captcha"
+        service: "io.github.defecador.harbour-sextant"
+        path: "/io/github/defecador/sextant/captcha"
+        iface: "io.github.defecador.sextant.captcha"
     }
 
     ConfigurationValue {
-        key: "/apps/harbour-whisperfish/captchaType"
+        key: "/apps/harbour-sextant/captchaType"
         Component.onCompleted: {
             if(value === "registration") {
                 webView.url = "https://signalcaptchas.org/registration/generate"

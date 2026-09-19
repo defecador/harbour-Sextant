@@ -3,7 +3,7 @@ import Sailfish.Silica 1.0
 import "pages"
 
 // Note: This is the main QML file for signalcaptcha helper application.
-// Are you looking for harbour-whisperfish-main.qml?
+// Are you looking for harbour-sextant-main.qml?
 
 ApplicationWindow
 {

@@ -5,8 +5,8 @@ import Nemo.DBus 2.0
 import org.nemomobile.contacts 1.0 as Contacts
 import "pages"
 
-// Note: This is the main QML file for Whisperfish.
-// The signalcaptcha helper uses harbour-whisperfish.qml by design.
+// Note: This is the main QML file for Sextant.
+// The signalcaptcha helper uses harbour-sextant.qml by design.
 
 ApplicationWindow
 {
@@ -59,9 +59,9 @@ ApplicationWindow
         id: messageNotification
         Notification {
             property int messageId
-            appIcon: "harbour-whisperfish"
-            appName: "Whisperfish"
-            category: "harbour-whisperfish-message"
+            appIcon: "harbour-sextant"
+            appName: "Sextant"
+            category: "harbour-sextant-message"
             Component.onDestruction: close()
         }
     }
@@ -70,9 +70,9 @@ ApplicationWindow
         id: callNotification
         Notification {
             property int sessionId
-            appIcon: "harbour-whisperfish"
-            appName: "Whisperfish"
-            category: "harbour-whisperfish-call"
+            appIcon: "harbour-sextant"
+            appName: "Sextant"
+            category: "harbour-sextant-call"
             Component.onDestruction: close()
         }
     }
@@ -80,8 +80,8 @@ ApplicationWindow
     Notification {
         id: quietMessageNotification
         property bool isSupported: false
-        appName: "Whisperfish"
-        category: "harbour-whisperfish-message"
+        appName: "Sextant"
+        category: "harbour-sextant-message"
 
         Component.onCompleted: {
             if(quietMessageNotification.sound !== undefined) {
@@ -300,6 +300,13 @@ ApplicationWindow
             }
         }
 
+        var avatar = data.isGroup
+            ? getGroupAvatar(data.groupId)
+            : getRecipientAvatar(data.senderE164, data.senderUuid, data.senderExternalId)
+        if (avatar !== "") {
+            m.icon = avatar
+        }
+
         m.previewBody = m.body
         m.clicked.connect(function() {
             console.log("Activating session: " + data.sessionId)
@@ -311,12 +318,9 @@ ApplicationWindow
         m.remoteActions = [ {
             "name": "default",
             "displayName": "Show Conversation",
-            // Doesn't work as-is.
-            // TODO: Drop in Avatar image here.
-            // "icon": "harbour-whisperfish",
-            "service": "be.rubdos.harbour-whisperfish",
-            "path": "/be/rubdos/whisperfish/message",
-            "iface": "be.rubdos.whisperfish.session",
+            "service": "io.github.defecador.harbour-sextant",
+            "path": "/io/github/defecador/sextant/message",
+            "iface": "io.github.defecador.sextant.session",
             "method": "showConversation",
             "arguments": [ "sessionId", data.sessionId ]
         } ]
@@ -378,7 +382,7 @@ ApplicationWindow
         if (SettingsBridge.minimise_notify && (data.sessionId in notificationMap)
             && notificationMap[data.sessionId][0].replacesId !== 0) {
             var first_message = notificationMap[data.sessionId][0]
-            m.category = "harbour-whisperfish-message-quiet"
+            m.category = "harbour-sextant-message-quiet"
             m.urgency = Notification.Low
             m.replacesId = first_message.replacesId
             m.itemCount = first_message.itemCount + 1
@@ -400,6 +404,13 @@ ApplicationWindow
         }
         // XXX: maybe we do want a summary?
 
+        var avatar = data.isGroup
+            ? getGroupAvatar(data.groupId)
+            : getRecipientAvatar(data.senderE164, data.senderUuid, data.senderExternalId)
+        if (avatar !== "") {
+            m.icon = avatar
+        }
+
         m.previewBody = m.body
         m.clicked.connect(function() {
             console.log("Activating session: " + data.sessionId)
@@ -411,12 +422,9 @@ ApplicationWindow
         m.remoteActions = [ {
             "name": "default",
             "displayName": "Show Conversation",
-            // Doesn't work as-is.
-            // TODO: Drop in Avatar image here.
-            // "icon": "harbour-whisperfish",
-            "service": "be.rubdos.harbour-whisperfish",
-            "path": "/be/rubdos/whisperfish/message",
-            "iface": "be.rubdos.whisperfish.session",
+            "service": "io.github.defecador.harbour-sextant",
+            "path": "/io/github/defecador/sextant/message",
+            "iface": "io.github.defecador.sextant.session",
             "method": "showConversation",
             "arguments": [ "sessionId", data.sessionId ]
         },{
@@ -424,9 +432,9 @@ ApplicationWindow
             //: Notification action: mark message as read
             //% "Mark as read"
             "displayName": qsTrId("whisperfish-notification-mark_as_read"),
-            "service": "be.rubdos.harbour-whisperfish",
-            "path": "/be/rubdos/whisperfish/app",
-            "iface": "be.rubdos.whisperfish.app",
+            "service": "io.github.defecador.harbour-sextant",
+            "path": "/io/github/defecador/sextant/app",
+            "iface": "io.github.defecador.sextant.app",
             "method": "markAsRead",
             "arguments": [ "messageId", data.messageId ]
         },{
@@ -434,9 +442,9 @@ ApplicationWindow
             //: Notification action: Reply to (i.e. quote) the message
             //% "Reply"
             "displayName": qsTrId("whisperfish-notification-reply_to_message"),
-            "service": "be.rubdos.harbour-whisperfish",
-            "path": "/be/rubdos/whisperfish/app",
-            "iface": "be.rubdos.whisperfish.app",
+            "service": "io.github.defecador.harbour-sextant",
+            "path": "/io/github/defecador/sextant/app",
+            "iface": "io.github.defecador.sextant.app",
             "input" : {
                 "label": "Message",
                 "editable": true,
@@ -622,9 +630,9 @@ ApplicationWindow
     }
 
     DBusAdaptor {
-        service: "be.rubdos.harbour-whisperfish"
-        path: "/be/rubdos/whisperfish/app"
-        iface: "be.rubdos.whisperfish.app"
+        service: "io.github.defecador.harbour-sextant"
+        path: "/io/github/defecador/sextant/app"
+        iface: "io.github.defecador.sextant.app"
 
         function markAsRead(param1, messageId) {
             if (param1 != "messageId") return;
@@ -690,9 +698,9 @@ ApplicationWindow
     }
     DBusInterface {
         id: dbusShareClient
-        service: "be.rubdos.harbour-whisperfish.shareClient.c" + shareClientId
-        path: "/be/rubdos/whisperfish/shareClient/c" + shareClientId
-        iface: "be.rubdos.whisperfish.shareClient"
+        service: "io.github.defecador.harbour-sextant.shareClient.c" + shareClientId
+        path: "/io/github/defecador/sextant/shareClient/c" + shareClientId
+        iface: "io.github.defecador.sextant.shareClient"
     }
 
     function clearNotifications(sessionId) {
@@ -737,13 +745,13 @@ ApplicationWindow
     }
 
     function __translation_stub() {
-        // QML-lupdate mirror for harbour-whisperfish.profile
+        // QML-lupdate mirror for harbour-sextant.profile
 
-        //: Permission for Whisperfish data storage
-        //% "Whisperfish data storage"
+        //: Permission for Sextant data storage
+        //% "Sextant data storage"
         var f = qsTrId("permission-la-data");
 
-        //: Permission description for Whisperfish data storage
+        //: Permission description for Sextant data storage
         //% "Store configuration and messages"
         var f = qsTrId("permission-la-data_description");
     }

@@ -26,7 +26,7 @@ Page {
             MenuItem {
                 enabled: attachmentId > 0 && !isViewOnce
                 visible: enabled
-                //: Copy the attachment file out of Whisperfish
+                //: Copy the attachment file out of Sextant
                 //% "Export file"
                 text: qsTrId("whisperfish-export-file-menu")
                 onClicked: {

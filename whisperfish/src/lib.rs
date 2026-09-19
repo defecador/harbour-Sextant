@@ -18,8 +18,8 @@ pub fn user_agent() -> String {
 pub fn conf_dir() -> std::path::PathBuf {
     let conf_dir = dirs::config_dir()
         .expect("config directory")
-        .join("be.rubdos")
-        .join("harbour-whisperfish");
+        .join("io.github.defecador")
+        .join("harbour-sextant");
 
     if !conf_dir.exists() {
         std::fs::create_dir(&conf_dir).unwrap();

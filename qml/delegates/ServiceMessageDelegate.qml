@@ -3,7 +3,7 @@
 
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import be.rubdos.whisperfish 1.0
+import io.github.defecador.sextant 1.0
 import "../components"
 
 ListItem {
@@ -332,7 +332,7 @@ ListItem {
         default:
             console.warn("Unsupported service message: id", modelData.id, "flags", modelData.flags, "type", _type, "text", modelData.message)
             //: Service message, %1 is an integer, %2 is a word, %3 is the message text (if any)
-            //% "This service message of is not yet supported by Whisperfish. "
+            //% "This service message of is not yet supported by Sextant. "
             //% "Please file a bug report. (Flags: %1, Type: %2, Contents: \"%3\")"
             return qsTrId("whisperfish-service-message-not-supported").arg(modelData.flags).arg(_type).arg(modelData.message != null ? modelData.message : "NULL")
     }

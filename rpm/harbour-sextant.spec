@@ -35,14 +35,14 @@
 %define builddir target/sailfishos/%{_target_cpu}
 %endif
 
-Name: harbour-whisperfish
+Name: harbour-sextant
 Summary: Private messaging using Signal for SailfishOS
 
 Version: 0.6.0
 Release: 1
 License: AGPLv3
 Group: Qt/Qt
-URL: https://gitlab.com/whisperfish/whisperfish/
+URL: https://github.com/defecador/harbour-sextant
 Source0: %{name}-%{version}.tar.xz
 
 %if %{with vendor}
@@ -77,7 +77,6 @@ Requires:   sailfish-components-webview-qt5-pickers
 %if %{without harbour}
 Recommends:   sailjail
 Recommends:   sailjail-permissions
-Recommends:   harbour-whisperfish-shareplugin
 %endif
 
 # This comment lists SailfishOS-version specific code,
@@ -143,34 +142,31 @@ BuildRequires:  automake
 %endif
 
 %description
-Whisperfish is an advanced but unofficial Signal client. Whisperfish should
-be in a usable state for many users, but is still considered beta quality
-software. Make sure to always have the latest version! Also, check our
-wiki and feel free to contribute to the project!
+Sextant is an advanced but unofficial Signal client, forked from Whisperfish.
+Sextant should be in a usable state for many users, but is still considered
+beta quality software. Make sure to always have the latest version!
 
 
 # This description section includes metadata for SailfishOS:Chum, see
 # https://github.com/sailfishos-chum/main/blob/main/Metadata.md
 %if 0%{?_chum}
-Title: Whisperfish
+Title: Sextant
 Type: desktop-application
-DeveloperName: Ruben De Smet
+DeveloperName: Guillermo Torres Belando
 Categories:
  - Network
  - InstantMessaging
 Custom:
-  Repo: https://gitlab.com/whisperfish/whisperfish
-PackageIcon: https://gitlab.com/whisperfish/whisperfish/-/raw/main/icons/172x172/harbour-whisperfish.png
+  Repo: https://github.com/defecador/harbour-sextant
+PackageIcon: https://github.com/defecador/harbour-sextant/raw/main/icons/172x172/harbour-sextant.png
 Screenshots:
- - https://gitlab.com/whisperfish/whisperfish/-/raw/main/screenshots/01-conversations.jpg
- - https://gitlab.com/whisperfish/whisperfish/-/raw/main/screenshots/02-attachments.jpg
- - https://gitlab.com/whisperfish/whisperfish/-/raw/main/screenshots/03-group-members.jpg
- - https://gitlab.com/whisperfish/whisperfish/-/raw/main/screenshots/04-cover.jpg
+ - https://github.com/defecador/harbour-sextant/raw/main/screenshots/01-conversations.jpg
+ - https://github.com/defecador/harbour-sextant/raw/main/screenshots/02-attachments.jpg
+ - https://github.com/defecador/harbour-sextant/raw/main/screenshots/03-group-members.jpg
+ - https://github.com/defecador/harbour-sextant/raw/main/screenshots/04-cover.jpg
 Links:
-  Homepage: https://gitlab.com/whisperfish/whisperfish
-  Help: https://gitlab.com/whisperfish/whisperfish-wiki
-  Bugtracker: https://gitlab.com/whisperfish/whisperfish/-/issues
-  Donation: https://liberapay.com/Whisperfish/
+  Homepage: https://github.com/defecador/harbour-sextant
+  Bugtracker: https://github.com/defecador/harbour-sextant/issues
 %endif
 
 %prep
@@ -335,7 +331,7 @@ export CARGO_PROFILE_RELEASE_LTO=thin
 %if %{with tools}
 BINS="--bins"
 %else
-BINS="--bin harbour-whisperfish"
+BINS="--bin harbour-sextant"
 %endif
 
 # Workaround a Scratchbox bug - /tmp/[...]/symbols.o not found
@@ -369,11 +365,11 @@ lrelease -idbased translations/*.ts
 
 %install
 
-install -d %{buildroot}%{_datadir}/harbour-whisperfish/translations
+install -d %{buildroot}%{_datadir}/harbour-sextant/translations
 install -Dm 644 translations/*.qm \
-        %{buildroot}%{_datadir}/harbour-whisperfish/translations
+        %{buildroot}%{_datadir}/harbour-sextant/translations
 
-install -D %{targetdir}/harbour-whisperfish %{buildroot}%{_bindir}/harbour-whisperfish
+install -D %{targetdir}/harbour-sextant %{buildroot}%{_bindir}/harbour-sextant
 %if %{without harbour}
 %if %{with tools}
 install -D %{targetdir}/storage_key %{buildroot}%{_bindir}/whisperfish-storage-key
@@ -383,70 +379,70 @@ install -D %{targetdir}/whisperfish-migration-dry-run %{buildroot}%{_bindir}/whi
 
 desktop-file-install \
   --dir %{buildroot}%{_datadir}/applications \
-   harbour-whisperfish.desktop
+   harbour-sextant.desktop
 
 %if %{without harbour}
 # Sailjail profile: sailor-emoji, Dbus
-install -Dm 644 harbour-whisperfish.profile \
-    %{buildroot}%{_sysconfdir}/sailjail/permissions/harbour-whisperfish.profile
+install -Dm 644 harbour-sextant.profile \
+    %{buildroot}%{_sysconfdir}/sailjail/permissions/harbour-sextant.profile
 # Privileges file, for Contact access
-install -Dm 644 harbour-whisperfish.privileges \
-    %{buildroot}%{_datadir}/mapplauncherd/privileges.d/harbour-whisperfish.privileges
+install -Dm 644 harbour-sextant.privileges \
+    %{buildroot}%{_datadir}/mapplauncherd/privileges.d/harbour-sextant.privileges
 # Notification categories: messages and calls
-install -Dm 644 harbour-whisperfish-message.conf \
-    %{buildroot}%{_datadir}/lipstick/notificationcategories/harbour-whisperfish-message.conf
-install -Dm 644 harbour-whisperfish-call.conf \
-    %{buildroot}%{_datadir}/lipstick/notificationcategories/harbour-whisperfish-call.conf
-install -Dm 644 harbour-whisperfish-message-quiet.conf \
-    %{buildroot}%{_datadir}/lipstick/notificationcategories/harbour-whisperfish-message-quiet.conf
+install -Dm 644 harbour-sextant-message.conf \
+    %{buildroot}%{_datadir}/lipstick/notificationcategories/harbour-sextant-message.conf
+install -Dm 644 harbour-sextant-call.conf \
+    %{buildroot}%{_datadir}/lipstick/notificationcategories/harbour-sextant-call.conf
+install -Dm 644 harbour-sextant-message-quiet.conf \
+    %{buildroot}%{_datadir}/lipstick/notificationcategories/harbour-sextant-message-quiet.conf
 %endif
 
 # Application icons
 for RES in 86x86 108x108 128x128 172x172; do
     install -Dm 644 \
-        icons/${RES}/harbour-whisperfish.png \
-        %{buildroot}%{_datadir}/icons/hicolor/${RES}/apps/harbour-whisperfish.png
+        icons/${RES}/harbour-sextant.png \
+        %{buildroot}%{_datadir}/icons/hicolor/${RES}/apps/harbour-sextant.png
 done
 
 # In-application icons
 find ./icons -maxdepth 1 -type f -exec \
-    install -Dm 644 "{}" "%{buildroot}%{_datadir}/harbour-whisperfish/{}" \;
+    install -Dm 644 "{}" "%{buildroot}%{_datadir}/harbour-sextant/{}" \;
 
 # QML files
 find ./qml -type f -exec \
-    install -Dm 644 "{}" "%{buildroot}%{_datadir}/harbour-whisperfish/{}" \;
+    install -Dm 644 "{}" "%{buildroot}%{_datadir}/harbour-sextant/{}" \;
 
 %if %{with harbour}
 # Generate a dummy VoiceNoteRecorder
-echo -e "import QtQuick 2.2\nItem { }" > "%{buildroot}%{_datadir}/harbour-whisperfish/qml/components/VoiceNoteRecorder.qml"
+echo -e "import QtQuick 2.2\nItem { }" > "%{buildroot}%{_datadir}/harbour-sextant/qml/components/VoiceNoteRecorder.qml"
 
 # Remove unused files containing harbour-illegal imports
-rm "%{buildroot}%{_datadir}/harbour-whisperfish/qml/pages/NewGroup.qml"
-rm "%{buildroot}%{_datadir}/harbour-whisperfish/qml/pages/NewMessage.qml"
+rm "%{buildroot}%{_datadir}/harbour-sextant/qml/pages/NewGroup.qml"
+rm "%{buildroot}%{_datadir}/harbour-sextant/qml/pages/NewMessage.qml"
 %endif
 
 %if %{without calling}
-rm "%{buildroot}%{_datadir}/harbour-whisperfish/qml/pages/RingingDialog.qml"
+rm "%{buildroot}%{_datadir}/harbour-sextant/qml/pages/RingingDialog.qml"
 %endif
 
 %if %{without harbour}
 # Dbus service
-install -Dm 644 be.rubdos.harbour-whisperfish.service %{buildroot}%{_unitdir}/be.rubdos.harbour-whisperfish.service
-install -Dm 644 harbour-whisperfish.service %{buildroot}%{_userunitdir}/harbour-whisperfish.service
+install -Dm 644 io.github.defecador.harbour-sextant.service %{buildroot}%{_unitdir}/io.github.defecador.harbour-sextant.service
+install -Dm 644 harbour-sextant.service %{buildroot}%{_userunitdir}/harbour-sextant.service
 %endif
 
 %if %{without harbour}
 %post
 systemctl-user daemon-reload
-if pidof harbour-whisperfish >/dev/null; then
-  kill -INT $(pidof harbour-whisperfish) || true
+if pidof harbour-sextant >/dev/null; then
+  kill -INT $(pidof harbour-sextant) || true
 fi
 %endif
 
 %if %{without harbour}
 %preun
-systemctl-user stop harbour-whisperfish.service || true
-systemctl-user disable harbour-whisperfish.service || true
+systemctl-user stop harbour-sextant.service || true
+systemctl-user disable harbour-sextant.service || true
 %endif
 
 %files
@@ -462,12 +458,12 @@ systemctl-user disable harbour-whisperfish.service || true
 %endif
 
 %if %{without harbour}
-%config %{_sysconfdir}/sailjail/permissions/harbour-whisperfish.profile
+%config %{_sysconfdir}/sailjail/permissions/harbour-sextant.profile
 %endif
 
 %if %{without harbour}
-%{_userunitdir}/harbour-whisperfish.service
-%{_unitdir}/be.rubdos.harbour-whisperfish.service
+%{_userunitdir}/harbour-sextant.service
+%{_unitdir}/io.github.defecador.harbour-sextant.service
 %endif
 
 %changelog

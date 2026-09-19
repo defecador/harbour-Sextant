@@ -2,7 +2,7 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Nemo.Notifications 1.0
 import QtQml.Models 2.2
-import be.rubdos.whisperfish 1.0
+import io.github.defecador.sextant 1.0
 
 import "../delegates"
 
@@ -31,16 +31,16 @@ Page {
 
     Notification {
         id: updateNotification
-        appIcon: "harbour-whisperfish"
+        appIcon: "harbour-sextant"
         appName: "Whisperfish"
-        category: "harbour-whisperfish-update"
+        category: "harbour-sextant-update"
 
         //: Update notification title text
         //% "Please check for updates"
         previewSummary: qsTrId("whisperfish-update-reminder-summary")
 
         //: About whisperfish menu item
-        //% "This Whisperfish release is more than 90 days old. Please check for an update in order to keep Whisperfish running smoothly."
+        //% "This Sextant release is more than 90 days old. Please check for an update in order to keep Sextant running smoothly."
         previewBody: qsTrId("whisperfish-update-reminder-body")
     }
 
@@ -80,18 +80,18 @@ Page {
             // This makes room for 'Search' and 'Bookmarks'.
 
             MenuItem {
-                //: Whisperfish main menu item: restart websocket/reconnect
+                //: Sextant main menu item: restart websocket/reconnect
                 //% "Reconnect"
                 text: qsTrId("whisperfish-reconnect")
                 onClicked: {
                     ClientWorker.reconnect();
-                    //: Main page notification message when Whisperfish is trying to reconnect
+                    //: Main page notification message when Sextant is trying to reconnect
                     //% "Reconnecting..."
                     notification.show(qsTrId("whisperfish-reconnecting"), "image://theme/icon-m-reload");
                 }
             }
             MenuItem {
-                //: Whisperfish main menu item: start a conversation by username/QR
+                //: Sextant main menu item: start a conversation by username/QR
                 //% "New conversation"
                 text: qsTrId("whisperfish-new-conversation-menu")
                 visible: !SetupWorker.locked
@@ -104,12 +104,12 @@ Page {
             }
             MenuItem {
                 //: About whisperfish menu item
-                //% "About Whisperfish"
+                //% "About Sextant"
                 text: qsTrId("whisperfish-about-menu")
                 onClicked: pageStack.push(Qt.resolvedUrl("About.qml"))
             }
             MenuItem {
-                //: Whisperfish settings menu item
+                //: Sextant settings menu item
                 //% "Settings"
                 text: qsTrId("whisperfish-settings-menu")
                 visible: !SetupWorker.locked
@@ -248,10 +248,10 @@ Page {
             header: PageHeader {
                 title: "Whisperfish"
                 description: visualSessionModel.filterOnGroup === "active"
-                               //: Whisperfish subtitle for active conversations aka. "inbox"
+                               //: Sextant subtitle for active conversations aka. "inbox"
                                //% "Conversations"
                              ? qsTrId("whisperfish-subtitle-active-conversations")
-                               //: Whisperfish subtitle for archived conversations
+                               //: Sextant subtitle for archived conversations
                                //% "Archived conversations"
                              : qsTrId("whisperfish-subtitle-archived-conversations")
                 visible: sessionView.count > 0
@@ -281,10 +281,10 @@ Page {
                     }
                     visible: !ClientWorker.queueEmpty || !ClientWorker.connected
                     text: !ClientWorker.connected
-                            //: Whisperfish connection status message
+                            //: Sextant connection status message
                             //% "Disconnected"
                           ? qsTrId("whisperfish-connection-status-disconnected")
-                            //: Whisperfish connection status message
+                            //: Sextant connection status message
                             //% "Loading messages"
                           : qsTrId("whisperfish-connection-status-reconnecting")
                     color: Theme.highlightColor
@@ -299,11 +299,11 @@ Page {
                 text: "Whisperfish"
                 hintText: {
                     if (!SetupWorker.registered) {
-                        //: Whisperfish registration required message
+                        //: Sextant registration required message
                         //% "Registration required"
                         qsTrId("whisperfish-registration-required-message")
                     } else if (SetupWorker.locked) {
-                        //: Whisperfish locked message
+                        //: Sextant locked message
                         //% "Locked"
                         qsTrId("whisperfish-locked-message")
                     } else if(visualSessionModel.filterOnGroup === "active") {

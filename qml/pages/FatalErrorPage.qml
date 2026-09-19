@@ -15,8 +15,8 @@ BlockingInfoPageBase {
 
     //: generic hint on what to do after a fatal error occurred
     //: (error message will be shown separately)
-    //% "Please restart Whisperfish. If the problem persists and appears "
-    //% "to be an issue with Whisperfish, please report the issue."
+    //% "Please restart Sextant. If the problem persists and appears "
+    //% "to be an issue with Sextant, please report the issue."
     detailedDescription: qsTrId("whisperfish-fatal-error-hint")
     iconSource: "image://theme/icon-l-attention"
     pageTitle: ""

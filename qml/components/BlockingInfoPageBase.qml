@@ -13,14 +13,14 @@ Page {
     property bool busy: false  // if true: dim the icon and show a spinner
 
     //: default title of full-screen info pages (below the icon)
-    //% "Whisperfish"
+    //% "Sextant"
     property string mainTitle: qsTrId("whisperfish-info-page-default-title")
 
     property string mainDescription: ""  // should be set; below the main title
     property string detailedDescription: ""  // optional details below all content
     property bool squashDetails: false  // show details in a smaller font
 
-    property url iconSource: "/usr/share/icons/hicolor/172x172/apps/harbour-whisperfish.png"
+    property url iconSource: "/usr/share/icons/hicolor/172x172/apps/harbour-sextant.png"
     // default a bit larger than BusyIndicatorSize.Large, which is quite large
     // only set this to a smaller value if the derived page will never set busy=true
     property real iconSize: 1.2*Theme.itemSizeExtraLarge

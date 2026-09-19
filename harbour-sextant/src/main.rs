@@ -13,7 +13,7 @@ use whisperfish::*;
 
 /// Unofficial but advanced Signal client for Sailfish OS
 #[derive(Parser, Debug)]
-#[command(name = "harbour-whisperfish", author, version, about, long_about = None)]
+#[command(name = "harbour-sextant", author, version, about, long_about = None)]
 struct Opts {
     /// Captcha override
     ///
@@ -55,12 +55,12 @@ fn dbus_show_app() -> Result<(), dbus::Error> {
 
     let c = Connection::new_session()?;
     let proxy = c.with_proxy(
-        "be.rubdos.harbour-whisperfish",
-        "/be/rubdos/whisperfish/app",
+        "io.github.defecador.harbour-sextant",
+        "/io/github/defecador/sextant/app",
         std::time::Duration::from_millis(20000),
     );
 
-    proxy.method_call("be.rubdos.whisperfish.app", "show", ())
+    proxy.method_call("io.github.defecador.sextant.app", "show", ())
 }
 
 #[cfg(feature = "daemon-mode")]
@@ -69,12 +69,12 @@ fn dbus_quit_app() -> Result<(), dbus::Error> {
 
     let c = Connection::new_session()?;
     let proxy = c.with_proxy(
-        "be.rubdos.harbour-whisperfish",
-        "/be/rubdos/whisperfish/app",
+        "io.github.defecador.harbour-sextant",
+        "/io/github/defecador/sextant/app",
         std::time::Duration::from_millis(1000),
     );
 
-    proxy.method_call("be.rubdos.whisperfish.app", "quit", ())
+    proxy.method_call("io.github.defecador.sextant.app", "quit", ())
 }
 
 fn main() -> anyhow::Result<()> {
@@ -118,8 +118,8 @@ fn main() -> anyhow::Result<()> {
         return Ok(());
     }
 
-    // Check if Whisperfish is already running and exit if it is
-    let instance_lock = SingleInstance::new("whisperfish").unwrap();
+    // Check if Sextant is already running and exit if it is
+    let instance_lock = SingleInstance::new("harbour-sextant").unwrap();
     if !instance_lock.is_single() {
         #[cfg(feature = "daemon-mode")]
         dbus_show_app()?;
@@ -128,12 +128,12 @@ fn main() -> anyhow::Result<()> {
 
     // Migrate the config file from
     // ~/.config/harbour-whisperfish/config.yml to
-    // ~/.config/be.rubdos/harbour-whisperfish/config.yml
+    // ~/.config/io.github.defecador/harbour-sextant/config.yml
     config::SignalConfig::migrate_config().context("migrate config file")?;
 
     // Migrate the QSettings file from
     // ~/.config/harbour-whisperfish/harbour-whisperfish.conf to
-    // ~/.config/be.rubdos/harbour-whisperfish/harbour-whisperfish.conf
+    // ~/.config/io.github.defecador/harbour-sextant/harbour-sextant.conf
     if let Err(e) = config::SettingsBridge::migrate_qsettings() {
         eprintln!("Could not migrate QSettings file: {e}");
     };
@@ -148,8 +148,8 @@ fn main() -> anyhow::Result<()> {
     };
 
     // Migrate the db and storage folders from
-    // ~/.local/share/harbour-whisperfish/[...] to
-    // ~/.local/share/rubdos.be/harbour-whisperfish/[...]
+    // ~/.local/share/harbour-sextant/[...] to
+    // ~/.local/share/rubdos.be/harbour-sextant/[...]
     store::Storage::migrate_storage().context("migrate db and storage")?;
 
     if config.get_aci().is_none() {
@@ -226,7 +226,7 @@ fn main() -> anyhow::Result<()> {
 
         let journald = tracing_journald::layer()
             .expect("open journald socket")
-            .with_syslog_identifier("harbour-whisperfish".into());
+            .with_syslog_identifier("harbour-sextant".into());
 
         // If verbose, print to terminal (with timestamps and tracing).
         // Otherwise, send to journald (without tracing).

@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=io.github.defecador.harbour-sextant
+Exec=/bin/false
+SystemdService=harbour-sextant.service

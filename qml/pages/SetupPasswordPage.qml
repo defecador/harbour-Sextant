@@ -14,15 +14,15 @@ BlockingInfoPageBase {
     pageTitle: "" // xx("Step 1")
 
     //: welcome screen title when creating a new database
-    //% "Welcome to Whisperfish"
+    //% "Welcome to Sextant"
     mainTitle: qsTrId("whisperfish-initial-setup-welcome-title")
 
     //: new password setup prompt
     //% "Set a new password to secure your conversations."
     mainDescription: qsTrId("whisperfish-setup-password-prompt")
 
-    //: Whisperfish password informational message
-    //% "Whisperfish stores identity keys, session state, and local message data encrypted on disk. The password you set is not stored anywhere and you will not be able to restore your data if you lose your password. Note: Attachments are currently stored unencrypted. You can disable storing of attachments in the Settings page."
+    //: Sextant password informational message
+    //% "Sextant stores identity keys, session state, and local message data encrypted on disk. The password you set is not stored anywhere and you will not be able to restore your data if you lose your password. Note: Attachments are currently stored unencrypted. You can disable storing of attachments in the Settings page."
     detailedDescription: qsTrId("whisperfish-password-info")
     squashDetails: true
 

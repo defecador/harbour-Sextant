@@ -291,7 +291,7 @@ pub fn default_location() -> Result<StorageLocation<PathBuf>, anyhow::Error> {
     let data_dir = dirs::data_local_dir().context("Could not find data directory.")?;
 
     Ok(StorageLocation::Path(
-        data_dir.join("be.rubdos").join("harbour-whisperfish"),
+        data_dir.join("io.github.defecador").join("harbour-sextant"),
     ))
 }
 
@@ -312,7 +312,7 @@ impl<P: AsRef<Path>> StorageLocation<P> {
             StorageLocation::Path(p) => p
                 .as_ref()
                 .join("db")
-                .join("harbour-whisperfish.db")
+                .join("harbour-sextant.db")
                 .to_str()
                 .context("path to db contains a non-UTF8 character, please file a bug.")?
                 .to_string(),
@@ -4066,7 +4066,7 @@ impl<O: Observable> Storage<O> {
         let old_db = &old_path.join("db");
         let old_storage = &old_path.join("storage");
 
-        let new_path = data_dir.join("be.rubdos").join("harbour-whisperfish");
+        let new_path = data_dir.join("io.github.defecador").join("harbour-sextant");
         let new_db = &new_path.join("db");
         let new_storage = &new_path.join("storage");
 

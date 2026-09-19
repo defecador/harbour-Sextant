@@ -1,4 +1,0 @@
-[D-BUS Service]
-Name=be.rubdos.harbour-whisperfish
-Exec=/bin/false
-SystemdService=harbour-whisperfish.service

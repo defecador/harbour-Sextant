@@ -222,7 +222,7 @@ impl Prompt {
     #[tracing::instrument(skip(self))]
     fn startCaptcha(&mut self) {
         Command::new("/usr/bin/sailfish-qml")
-            .args(["harbour-whisperfish"])
+            .args(["harbour-sextant"])
             .spawn()
             .expect("/usr/bin/sailfish-qml not found, libsailfishapp-launcher not installed?");
     }

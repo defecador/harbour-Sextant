@@ -2,18 +2,18 @@
 Encoding=UTF-8
 Version=1.0
 Type=Application
-Name=Whisperfish
+Name=Sextant
 X-Nemo-Application-Type=silica-qt5
 X-Nemo-Single-Instance=no
-Exec=harbour-whisperfish
-Icon=harbour-whisperfish
+Exec=harbour-sextant
+Icon=harbour-sextant
 X-Desktop-File-Install-Version=0.20
 
 [X-HarbourBackup]
-BackupPathList=.config/be.rubdos/harbour-whisperfish/:.local/share/be.rubdos/harbour-whisperfish/
-#BackupConfigList=/apps/harbour-whisperfish/
+BackupPathList=.config/io.github.defecador/harbour-sextant/:.local/share/io.github.defecador/harbour-sextant/
+#BackupConfigList=/apps/harbour-sextant/
 
 [X-Sailjail]
 Permissions=Internet;Pictures;MediaIndexing;Contacts;Downloads;UserDirs;WebView;Camera;RemovableMedia
-OrganizationName=be.rubdos
-ApplicationName=harbour-whisperfish
+OrganizationName=io.github.defecador
+ApplicationName=harbour-sextant

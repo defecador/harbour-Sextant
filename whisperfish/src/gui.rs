@@ -353,7 +353,7 @@ pub fn run(config: crate::config::SignalConfig) -> Result<(), anyhow::Error> {
 
         // Register types
         {
-            let uri = cstr!("be.rubdos.whisperfish");
+            let uri = cstr!("io.github.defecador.sextant");
             qml_register_type::<model::RustleGraph>(uri, 1, 0, cstr!("RustleGraph"));
             #[cfg(feature = "voice-note-recording")]
             qml_register_type::<model::VoiceNoteRecorder>(uri, 1, 0, cstr!("VoiceNoteRecorder"));
@@ -371,7 +371,7 @@ pub fn run(config: crate::config::SignalConfig) -> Result<(), anyhow::Error> {
             qml_register_type::<model::TypingModel>(uri, 1, 0, cstr!("TypingModel"));
         }
 
-        let mut app = QmlApp::application("harbour-whisperfish".into());
+        let mut app = QmlApp::application("harbour-sextant".into());
         let long_version: QString = long_version().into();
         tracing::info!("QmlApp::application loaded - version {}", long_version);
         let version: QString = env!("CARGO_PKG_VERSION").into();
@@ -439,9 +439,9 @@ pub fn run(config: crate::config::SignalConfig) -> Result<(), anyhow::Error> {
         app.set_quit_on_last_window_closed(false);
         app.promote_gui_app_to_qml_context("RootApp".into());
 
-        // We need harbour-whisperfish.qml for the QML-only signalcaptcha application
+        // We need harbour-sextant.qml for the QML-only signalcaptcha application
         // so we have to use another filename for the main QML file for Whisperfish.
-        app.set_source(QmlApp::path_to("qml/harbour-whisperfish-main.qml".into()));
+        app.set_source(QmlApp::path_to("qml/harbour-sextant-main.qml".into()));
 
         if config.autostart
             && !whisperfish

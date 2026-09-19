@@ -1612,8 +1612,8 @@ async fn delete_message_with_attachments() {
     let tmp_storage = tmp_home
         .join(".local")
         .join("share")
-        .join("be.rubdos")
-        .join("harbour-whisperfish")
+        .join("io.github.defecador")
+        .join("harbour-sextant")
         .join("storage");
 
     let tmp_attachments = tmp_storage.join("attachments");

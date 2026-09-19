@@ -121,7 +121,7 @@ impl SignalConfig {
 
         let old_path = config_dir.join("harbour-whisperfish");
 
-        let new_path = config_dir.join("be.rubdos").join("harbour-whisperfish");
+        let new_path = config_dir.join("io.github.defecador").join("harbour-sextant");
 
         let old_file = &old_path.join("config.yml");
         let new_file = &new_path.join("config.yml");
@@ -157,8 +157,8 @@ impl SignalConfig {
     pub fn read_from_file() -> Result<Self, anyhow::Error> {
         let path = dirs::config_dir()
             .context("Could not get xdg config directory path")?
-            .join("be.rubdos")
-            .join("harbour-whisperfish")
+            .join("io.github.defecador")
+            .join("harbour-sextant")
             .join("config.yml");
 
         let fd = std::fs::File::open(&path)
@@ -173,8 +173,8 @@ impl SignalConfig {
         let path = dirs::config_dir()
             // XXX use anyhow context here
             .expect("No config directory found")
-            .join("be.rubdos")
-            .join("harbour-whisperfish");
+            .join("io.github.defecador")
+            .join("harbour-sextant");
 
         // create config directory if it does not exist
         if !path.exists() {

@@ -10,15 +10,15 @@
 #   - translation filenames have to be changed
 
 # The name of your application
-TARGET = harbour-whisperfish
+TARGET = harbour-sextant
 
 # You need to disable the Make build step in order to build the project. Otherwise it complains about missing Makefile.
 CONFIG += sailfishapp
 
 DISTFILES += qml/*.qml \
-    rpm/harbour-whisperfish.spec \
+    rpm/harbour-sextant.spec \
     translations/*.ts \
-    harbour-whisperfish.desktop
+    harbour-sextant.desktop
 
 SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172
 
@@ -30,4 +30,4 @@ CONFIG += sailfishapp_i18n
 # planning to localize your app, remember to comment out the
 # following TRANSLATIONS line. And also do not forget to
 # modify the localized app name in the the .desktop file.
-TRANSLATIONS += translations/harbour-whisperfish-*.ts
+TRANSLATIONS += translations/harbour-sextant-*.ts

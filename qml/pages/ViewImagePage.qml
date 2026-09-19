@@ -65,7 +65,7 @@ Page {
             MenuItem {
                 enabled: attachment.id > 0 && !isViewOnce
                 visible: enabled
-                //: Copy the attachment image out of Whisperfish
+                //: Copy the attachment image out of Sextant
                 //% "Export image"
                 text: qsTrId("whisperfish-export-image-menu")
                 onClicked: {

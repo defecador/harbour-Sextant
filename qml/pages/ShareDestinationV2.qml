@@ -1,6 +1,6 @@
 import QtQuick 2.2
 import Sailfish.Silica 1.0
-import be.rubdos.whisperfish 1.0
+import io.github.defecador.sextant 1.0
 import "../delegates"
 import "../components"
 

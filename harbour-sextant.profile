@@ -1,10 +1,10 @@
 # -*- mode: sh -*-
 
-# Firejail profile for /usr/bin/harbour-whisperfish
+# Firejail profile for /usr/bin/harbour-sextant
 
-# x-sailjail-translation-catalog = harbour-whisperfish
+# x-sailjail-translation-catalog = harbour-sextant
 # x-sailjail-translation-key-description = permission-la-data
-# x-sailjail-description = Whisperfish data storage
+# x-sailjail-description = Sextant data storage
 # x-sailjail-translation-key-long-description = permission-la-data_description
 # x-sailjail-long-description = Store configuration and messages
 
@@ -29,7 +29,7 @@ read-only ${HOME}/.local/share/sailor-emoji
 
 private-bin /usr/bin/sailfish-qml
 
-dbus-user.own be.rubdos.harbour-whisperfish.*
+dbus-user.own io.github.defecador.harbour-sextant.*
 
 # Speech Note
 dbus-user.talk org.mkiol.Speech.*

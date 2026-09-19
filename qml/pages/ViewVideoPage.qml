@@ -55,7 +55,7 @@ Page {
             MenuItem {
                 enabled: attachment.id > 0 && !isViewOnce
                 visible: enabled
-                //: Copy the attachment video out of Whisperfish
+                //: Copy the attachment video out of Sextant
                 //% "Export video"
                 text: qsTrId("whisperfish-export-video-menu")
                 onClicked: {

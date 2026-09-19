@@ -500,15 +500,16 @@ pub fn message_notification(
     message_id: Option<i32>,
     message_text: Option<String>,
 ) -> QVariantMap {
-    let (session_name, is_group) = match session.r#type {
-        SessionType::GroupV1(group) => (group.name, true),
-        SessionType::GroupV2(group) => (group.name, true),
+    let (session_name, is_group, group_id) = match session.r#type {
+        SessionType::GroupV1(group) => (group.name, true, Some(group.id)),
+        SessionType::GroupV2(group) => (group.name, true, Some(group.id)),
         SessionType::DirectMessage(recipient) => (
             match recipient.profile_joined_name {
                 Some(name) => name,
                 None => recipient.e164_or_address(),
             },
             false,
+            None,
         ),
     };
     let sender_name = QString::from(
@@ -523,6 +524,23 @@ pub fn message_notification(
             .map(|x| x.e164_or_address().to_string())
             .unwrap_or_default(),
     );
+    // Needed so the QML side can resolve the sender's/group's avatar for the
+    // system notification icon; message_notification() only gets the ORM
+    // objects, not a QML-bound Session/Recipient that could look this up itself.
+    let sender_uuid = QString::from(
+        sender_recipient
+            .as_ref()
+            .and_then(|x| x.uuid)
+            .map(|uuid| uuid.to_string())
+            .unwrap_or_default(),
+    );
+    let sender_external_id = QString::from(
+        sender_recipient
+            .as_ref()
+            .and_then(|x| x.external_id.clone())
+            .unwrap_or_default(),
+    );
+    let group_id = QString::from(group_id.unwrap_or_default());
     let message_text = QString::from(message_text.unwrap_or_default());
     let message_id = message_id.unwrap_or(-1);
 
@@ -532,6 +550,9 @@ pub fn message_notification(
     notification.insert("sessionName".into(), session_name.to_qvariant());
     notification.insert("senderName".into(), sender_name.to_qvariant());
     notification.insert("senderE164".into(), sender_e164.to_qvariant());
+    notification.insert("senderUuid".into(), sender_uuid.to_qvariant());
+    notification.insert("senderExternalId".into(), sender_external_id.to_qvariant());
+    notification.insert("groupId".into(), group_id.to_qvariant());
     notification.insert("isGroup".into(), QVariant::from(is_group));
 
     // JS object contains either "message" or "isVideoCall"

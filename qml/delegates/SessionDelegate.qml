@@ -1,8 +1,9 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import be.rubdos.whisperfish 1.0
+import io.github.defecador.sextant 1.0
 import "../components"
 import "../delegates"
+import "../js/signalcolors.js" as SignalColors
 
 ListItem {
     id: delegate
@@ -296,9 +297,9 @@ ListItem {
                 text: (expiringMessages ? "⏱ " : "") + date
                 highlighted: _labelsHighlighted
                 font.pixelSize: Theme.fontSizeExtraSmall
-                color: highlighted ? (isUnread ? Theme.highlightColor :
+                color: highlighted ? (isUnread ? SignalColors.ACCENT :
                                                  Theme.secondaryHighlightColor) :
-                                     (isUnread ? Theme.highlightColor :
+                                     (isUnread ? SignalColors.ACCENT :
                                                  Theme.secondaryColor)
             }
         }
@@ -314,7 +315,7 @@ ListItem {
             width: isUnread ? unreadLabel.width+Theme.paddingSmall : 0
             height: width
             radius: 20
-            color: profilePicContainer.profileBackgroundColor
+            color: SignalColors.ACCENT
         }
 
         Label {
@@ -328,13 +329,13 @@ ListItem {
             fontSizeMode: Text.Fit
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            color: Theme.highlightColor
+            color: SignalColors.TEXT_ON_ACCENT
             highlighted: _labelsHighlighted
         }
 
         GlassItem {
             visible: isUnread
-            color: Theme.highlightColor
+            color: SignalColors.ACCENT
             falloffRadius: 0.16
             radius: 0.15
             anchors {

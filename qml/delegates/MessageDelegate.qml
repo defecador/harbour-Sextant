@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import be.rubdos.whisperfish 1.0
+import io.github.defecador.sextant 1.0
 import "../components"
 import "../components/message"
+import "../js/signalcolors.js" as SignalColors
 
 ListItem {
     id: root
@@ -79,7 +80,7 @@ ListItem {
     property int shortenThreshold: 600 // in characters
     property int extraPageTreshold: 1500 // in characters
     property bool expandExtraPage: showExpand && (_message.length > extraPageTreshold)
-    property real backgroundCornerRadius: Theme.paddingLarge
+    property real backgroundCornerRadius: 1.5*Theme.paddingLarge
 
     property bool showSender: isInGroup && !isOutbound
     property bool showQuotedMessage: hasQuotedMessage && !isRemoteDeleted
@@ -162,10 +163,11 @@ ListItem {
         radius: backgroundCornerRadius
         anchors { fill: contentContainer; margins: contentPadding/3 }
         roundedCorners: isOutbound ? bottomLeft | topRight : bottomRight | topLeft
-        color: (down || replyArea.pressed || isSelected) ? Theme.highlightBackgroundColor : Theme.secondaryColor
-        opacity: (down || replyArea.pressed || isSelected) ?
-                     (isOutbound ? 0.7*Theme.opacityFaint : 1.0*Theme.opacityFaint) :
-                     (isOutbound ? 0.4*Theme.opacityFaint : 0.8*Theme.opacityFaint)
+        readonly property bool _pressed: down || replyArea.pressed || isSelected
+        color: isOutbound ?
+                   SignalColors.outboundBubble(_pressed) :
+                   SignalColors.inboundBubble(Theme.colorScheme === Theme.LightOnDark, _pressed)
+        opacity: 1.0
     }
 
     Loader {
@@ -280,14 +282,9 @@ ListItem {
                 horizontalAlignment: emojiOnly ? Text.AlignHCenter :
                                                  (isOutbound ? Text.AlignRight : Text.AlignLeft) // TODO make configurable
                 color: isEmpty ?
-                           (highlighted ? Theme.secondaryHighlightColor :
-                                          (isOutbound ? Theme.secondaryHighlightColor :
-                                                        Theme.secondaryColor)) :
-                           (highlighted ? Theme.highlightColor :
-                                          (isOutbound ? Theme.highlightColor :
-                                                        Theme.primaryColor))
-                linkColor: highlighted ? Theme.secondaryHighlightColor :
-                                         Theme.secondaryColor
+                           (isOutbound ? Qt.rgba(1, 1, 1, 0.6) : Theme.secondaryColor) :
+                           (isOutbound ? SignalColors.TEXT_ON_ACCENT : Theme.primaryColor)
+                linkColor: isOutbound ? SignalColors.TEXT_ON_ACCENT : Theme.highlightColor
                 enableCounts: true
                 emojiOnlyThreshold: 5 // treat long messages as text
                 font.pixelSize: emojiOnly ?

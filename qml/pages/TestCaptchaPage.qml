@@ -15,7 +15,7 @@ BlockingInfoPageBase {
     mainTitle:  qsTrId("whisperfish-captcha-test-title")
 
     //: Captcha test page description
-    //% "You can use this page to test the Whisperfish captcha challenge integration"
+    //% "You can use this page to test the Sextant captcha challenge integration"
     mainDescription: qsTrId("whisperfish-captcha-test-message")
 
     busy: false
@@ -27,7 +27,7 @@ BlockingInfoPageBase {
     showNavigationIndicator: true
 
     ConfigurationValue {
-        key: "/apps/harbour-whisperfish/captchaType"
+        key: "/apps/harbour-sextant/captchaType"
         Component.onCompleted: {
             // Registration captcha doesn't require
             // additional information, so let's use that.
@@ -37,9 +37,9 @@ BlockingInfoPageBase {
     }
 
     DBusAdaptor {
-        service: "be.rubdos.harbour-whisperfish"
-        path: "/be/rubdos/whisperfish/captcha"
-        iface: "be.rubdos.whisperfish.captcha"
+        service: "io.github.defecador.harbour-sextant"
+        path: "/io/github/defecador/sextant/captcha"
+        iface: "io.github.defecador.sextant.captcha"
 
         function handleCaptcha(captchaResponse) {
             console.log("handleCaptcha()")

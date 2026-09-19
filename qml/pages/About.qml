@@ -18,20 +18,20 @@ Page {
             width: parent.width
             PageHeader {
                 //: Title for about page
-                //% "About Whisperfish"
+                //% "About Sextant"
                 title: qsTrId("whisperfish-about")
             }
 
             Image {
                 anchors.horizontalCenter: parent.horizontalCenter
-                source: "/usr/share/icons/hicolor/172x172/apps/harbour-whisperfish.png"
+                source: "/usr/share/icons/hicolor/172x172/apps/harbour-sextant.png"
             }
 
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 font.bold: true
-                //: Whisperfish version string
-                //% "Whisperfish v%1"
+                //: Sextant version string
+                //% "Sextant v%1"
                 text: qsTrId("whisperfish-version").arg(Qt.application.version)
             }
 
@@ -40,7 +40,7 @@ Page {
                 width: parent.width
                 horizontalAlignment: TextEdit.Center
                 readOnly: true
-                //: Whisperfish description
+                //: Sextant description
                 //% "Signal client for Sailfish OS"
                 text: qsTrId("whisperfish-description")
             }
@@ -56,11 +56,11 @@ Page {
                 width: parent.width
                 horizontalAlignment: TextEdit.Center
                 readOnly: true
-                //: Whisperfish description, longer version, also for Jolla Store
-                //% "Whisperfish is an unofficial, but advanced Signal client for Sailfish OS. "
-                //% "Whisperfish is highly usable, but is still considered beta quality software. "
-                //% "Make sure to update regularily! Also, check our Wiki and feel free to contribute to it! "
-                //% "Do not ever contact the Signal developers about a Whisperfish issue, contact us instead!"
+                //: Sextant description, longer version, also for Jolla Store
+                //% "Sextant is an unofficial, but advanced Signal client for Sailfish OS, "
+                //% "forked from Whisperfish. Sextant is highly usable, but is still considered "
+                //% "beta quality software. Make sure to update regularily! "
+                //% "Do not ever contact the Signal developers about a Sextant issue, contact us instead!"
                 text: qsTrId("whisperfish-long-description")
             }
 
@@ -73,7 +73,7 @@ Page {
                     var build_id = CiJobUrl ?
                         "<a href=\"" + CiJobUrl + "\">" + LongAppVersion + "</a>"
                         : LongAppVersion ;
-                    //: Whisperfish long version string and build ID
+                    //: Sextant long version string and build ID
                     //% "Build ID: %1"
                     qsTrId("whisperfish-build-id").arg(build_id)
                 }
@@ -98,7 +98,7 @@ Page {
                 //% "Source Code"
                 text: qsTrId("whisperfish-source-code")
                 onClicked: {
-                    Qt.openUrlExternally("https://gitlab.com/whisperfish/whisperfish")
+                    Qt.openUrlExternally("https://github.com/defecador/harbour-sextant")
                 }
             }
 
@@ -108,17 +108,17 @@ Page {
                 //% "Report a Bug"
                 text: qsTrId("whisperfish-bug-report")
                 onClicked: {
-                    Qt.openUrlExternally("https://gitlab.com/whisperfish/whisperfish/issues")
+                    Qt.openUrlExternally("https://github.com/defecador/harbour-sextant/issues")
                 }
             }
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                //: Visit the Wiki button, tapping links to the Whisperfish Wiki
-                //% "Visit the Wiki"
-                text: qsTrId("whisperfish-about-wiki-link")
+                //: Link to the original upstream project this app is forked from
+                //% "Whisperfish (original project)"
+                text: qsTrId("sextant-upstream-project")
                 onClicked: {
-                    Qt.openUrlExternally("https://gitlab.com/whisperfish/whisperfish/-/wikis/home")
+                    Qt.openUrlExternally("https://gitlab.com/whisperfish/whisperfish")
                 }
             }
 

@@ -22,7 +22,7 @@ BlockingInfoPageBase {
     //% "Unlock"
     pageTitle: qsTrId("whisperfish-unlock-page-title")
     //: unlock page welcome title, centered on screen
-    //% "Whisperfish"
+    //% "Sextant"
     mainTitle: qsTrId("whisperfish-unlock-welcome-title")
     //: unlock page password prompt
     //% "Please enter your password to unlock your conversations."

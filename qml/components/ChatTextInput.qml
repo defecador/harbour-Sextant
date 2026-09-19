@@ -4,7 +4,7 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
 import Nemo.Time 1.0
-import be.rubdos.whisperfish 1.0
+import io.github.defecador.sextant 1.0
 import "../pages"
 
 Item {

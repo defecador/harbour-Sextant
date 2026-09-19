@@ -1,50 +1,36 @@
-# Whisperfish
+# Sextant
 
-Whisperfish is a native [Signal](https://www.whispersystems.org/) client
-for [Sailfish OS](https://sailfishos.org/). The user interface is
-heavily based on the jolla-messages application written by Jolla Ltd.
+Sextant is a native [Signal](https://www.whispersystems.org/) client
+for [Sailfish OS](https://sailfishos.org/), forked from
+[Whisperfish](https://gitlab.com/whisperfish/whisperfish). The user interface
+is heavily based on the jolla-messages application written by Jolla Ltd.
 
-Whisperfish has plenty of features these days and is in a mostly usable state.
-Join our development channel on Matrix
+Sextant has plenty of features these days and is in a mostly usable state.
+For general Whisperfish development discussion (this fork has no channel of
+its own), Whisperfish's Matrix room is
 ([#whisperfish:rubdos.be](https://matrix.to/#/#whisperfish:rubdos.be))
-or Libera.Chat (#whisperfish) to get in touch, and check
-[our wiki](https://gitlab.com/whisperfish/whisperfish/-/wikis/home) to see
-whether Whisperfish would work for you.
+or Libera.Chat (#whisperfish).
 
-To install, you have two options:
+Sextant is not currently published anywhere; build it from source, see
+[Building Sextant](#building-sextant) below.
 
-- Releases from [OpenRepos](https://openrepos.net/content/rubdos/whisperfish)
-- "Nightly" builds from
-  [the Gitlab Package Registry](https://gitlab.com/whisperfish/whisperfish/-/packages).
-
-In most cases, there should be no need to install from Git directly.
-We push regular updates to OpenRepos, when they make sense.
-
-Please mind that Whisperfish in still in *beta condition*, which means
-that certain things do not work, other things make the application
-crash, and I've heard reports that beta software can be a cause for
-dogs eating homework. You've been warned. On the other hand, we have
-many people happily using Whisperfish as daily driver, and we make up
-for lacking features in our community support in the aforementioned
-Matrix and IRC room. Please come say hello! We don't bite (we may
-byte), and we don't eat homework.
+Please mind that Sextant, like the Whisperfish codebase it is built on, is
+still in *beta condition*, which means that certain things do not work and
+other things may make the application crash. You've been warned.
 
 ## Project Status
 
 This project started from a now outdated Go-based SailfishOS client for
-Signal. This version, 0.6 and onwards, is a complete rewrite, and uses
+Signal. Whisperfish 0.6 and onwards, of which Sextant is a fork, is a
+complete rewrite, and uses
 [libsignal-client](https://github.com/signalapp/libsignal-client)
-instead. This means we aim for better maintainability. It also means the
-whole SailfishOS app had to be rewritten, and you may want to make a
-back-up of your current files if you still come from 0.5. Specifically:
+instead. This means we aim for better maintainability.
 
-- `.local/share/harbour-whisperfish` contains all your data.
-- `.config/harbour-whisperfish` contains the apps configuration.
+Sextant keeps its own, separate data directory, so it will not read or
+interfere with an existing Whisperfish install on the same device:
 
-In current releases the paths have changed:
-
-- `.local/share/be.rubdos/harbour-whisperfish`
-- `.config/be.rubdos/harbour-whisperfish`
+- `.local/share/io.github.defecador/harbour-sextant` contains all your data.
+- `.config/io.github.defecador/harbour-sextant` contains the app's configuration.
 
 ## Features
 
@@ -68,47 +54,42 @@ In current releases the paths have changed:
 - [ ] Voice calls
 - [ ] Video calls
 
-Please search the
-[issue tracker](https://gitlab.com/whisperfish/whisperfish/-/issues) before
-filing any bug report or feature request. Please upvote issues that are
-important to you. We use the vote counter for determining a feature's
-priority.
-
-For user-friendly changelog, see [Version history](https://gitlab.com/whisperfish/whisperfish/-/wikis/Version-history#release-notes) on Whisperfish Wiki.
+Please search this repository's
+[issue tracker](https://github.com/defecador/harbour-sextant/issues) before
+filing any bug report or feature request.
 
 ## Translations
 
-Whisperfish supports i18n translations and uses
+Sextant inherits Whisperfish's i18n translations and uses
 [Text ID Based Translations](http://doc.qt.io/qt-5/linguist-id-based-i18n.html).
-For an easy way to help translating, you can join on
-[Weblate](https://hosted.weblate.org/engage/whisperfish/).
+Strings specific to Sextant (its own name and branding) are not yet
+translated.
 
-## Building Whisperfish
+## Building Sextant
 
-Compiling Whisperfish (often) requires a newer Rust toolchain that Sailfish OS provides.
-Please see [Building from source](doc/building-from-source.md) for instructions. It also contains information about
-some experimental features and building on OBS for Chum.
+Compiling Sextant (often) requires a newer Rust toolchain that Sailfish OS provides.
+Please see [Building from source](doc/building-from-source.md) for instructions.
 
 ## Database
 
-Whisperfish uses SQLCipher to store its data. SQLCipher is essentially SQLite with encryption features.
-Entering a password when registering Whisperfish makes the database encrypted,
-without password it's just a plain SQLite database.
+Sextant uses SQLCipher to store its data. SQLCipher is essentially SQLite with encryption features.
+Entering a password when registering makes the database encrypted,
+without a password it's just a plain SQLite database.
 
 During development it's often handy to have a database or schema at hand.
-If you don't want to mess with your Whisperfish database, or even a copy of it,
+If you don't want to mess with your Sextant database, or even a copy of it,
 you can create a plain SQLite database with `create-database.sh`.
 
 ## Troubleshooting
 
-Whisperfish connects to Signal using Websockets. For a better user
+Sextant connects to Signal using Websockets. For a better user
 experience try adjusting the power settings on your Jolla to disable
 late suspend. This should keep the network interfaces up and allow
-Whisperfish to maintain websocket connections even when the device is in
+Sextant to maintain websocket connections even when the device is in
 "sleep". This could potentially impact your battery life depending on
 your usage. Otherwise every time your device goes into deep sleep, the
 Websocket connection is broken and you may not receive messages until
-the next time the OS wakes up and Whisperfish reconnects.
+the next time the OS wakes up and Sextant reconnects.
 
 To disable late suspend and enable "early suspend" run:
 
@@ -121,6 +102,9 @@ See here for more information.
 3. <https://sailfishos.org/wiki/Sailfish_OS_Cheat_Sheet#Blocking_Device_Suspend>
 
 ## License
+
+Sextant is a fork of Whisperfish and inherits its license and the copyright
+notices below unchanged; no attempt is made here to restate or alter them.
 
 Before Whisperfish 0.6.0-alpha.1, "the Rust port", Whisperfish was
 licensed under the GNU General Public License. Since Whisperfish

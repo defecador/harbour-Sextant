@@ -75,7 +75,7 @@ Item {
     DBusInterface {
         id: dbusUnit
         service: 'org.freedesktop.systemd1'
-        path: '/org/freedesktop/systemd1/unit/harbour_2dwhisperfish_2eservice'
+        path: '/org/freedesktop/systemd1/unit/harbour_2dsextant_2eservice'
         iface: 'org.freedesktop.systemd1.Unit'
 
         function queryEnabledState() {

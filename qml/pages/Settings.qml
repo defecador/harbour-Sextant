@@ -1,6 +1,6 @@
 import QtQuick 2.2
 import Sailfish.Silica 1.0
-import be.rubdos.whisperfish 1.0
+import io.github.defecador.sextant 1.0
 import "../js/countries_iso_only.js" as Countries
 import "../components"
 
@@ -10,7 +10,7 @@ Page {
 
     SystemdUserService {
         id: autostartService
-        serviceName: 'harbour-whisperfish.service'
+        serviceName: 'harbour-sextant.service'
     }
 
     // Cache encryption state so it's only queried once from storage
@@ -150,7 +150,7 @@ Page {
                 //% "Link previews"
                 text: qsTrId("whisperfish-settings-enable-link-previews")
                 //: Settings page enable link previews description
-                //% "Create and send previews of the links you send in messages. Note: Feature not yet implemented in Whisperfish."
+                //% "Create and send previews of the links you send in messages. Note: Feature not yet implemented in Sextant."
                 description: qsTrId("whisperfish-settings-enable-link-previews-description")
                 checked: SettingsBridge.enable_link_previews
                 icon.source: "image://theme/icon-m-website"
@@ -166,7 +166,7 @@ Page {
                 //% "Minimise notifications"
                 text: qsTrId("whisperfish-settings-notifications-minimise")
                 //: Settings page notifications show minimum number of notifications description
-                //% "If turned on, Whisperfish will suppress all but the first notification from each session."
+                //% "If turned on, Sextant will suppress all but the first notification from each session."
                 description: qsTrId("whisperfish-settings-notifications-minimise-description")
                 checked: SettingsBridge.minimise_notify
                 icon.source: "image://theme/icon-m-repeat-single"
@@ -401,7 +401,7 @@ Page {
                         //% "Disable notifications"
                         text: qsTrId("whisperfish-settings-notifications-disable")
                         //: Settings page, turn notifications off description
-                        //% "Whisperfish will not display any notification"
+                        //% "Sextant will not display any notification"
                         property string description: qsTrId("whisperfish-settings-notifications-disable-description")
                     }
                     MenuItem {
@@ -477,7 +477,7 @@ Page {
                     //% "Autostart after boot"
                     text: qsTrId("whisperfish-settings-enable-autostart")
                     //: Settings page enable autostart description
-                    //% "When enabled, Whisperfish starts automatically after each boot. If storage encryption is enabled or background-mode is off, the UI will be shown, otherwise the app starts in the background."
+                    //% "When enabled, Sextant starts automatically after each boot. If storage encryption is enabled or background-mode is off, the UI will be shown, otherwise the app starts in the background."
                     description: qsTrId("whisperfish-settings-enable-autostart-description")
                     enabled: autostartService.serviceExists
                     checked: autostartService.serviceEnabled
@@ -526,7 +526,7 @@ Page {
                     font.pixelSize: Theme.fontSizeSmall
                     labelVisible: false
                     //: Settings page info about setting auto unlock password
-                    //% "You can enter your password to make Whisperfish unlock the database automatically at startup. Please note that the password is stored in plain text, and as such usage of this feature is not recommended."
+                    //% "You can enter your password to make Sextant unlock the database automatically at startup. Please note that the password is stored in plain text, and as such usage of this feature is not recommended."
                     text: qsTrId("whisperfish-settings-auto-unlock-password-info")
                 }
                 TextArea {
@@ -537,7 +537,7 @@ Page {
                     font.pixelSize: Theme.fontSizeSmall
                     labelVisible: false
                     //: Settings page info how to enable autostart manually
-                    //% "Whisperfish does not have the permission to change the autostart settings. You can enable or disable autostart manually from the command line by running 'systemctl --user enable harbour-whisperfish.service' or 'systemctl --user disable harbour-whisperfish.service'"
+                    //% "Sextant does not have the permission to change the autostart settings. You can enable or disable autostart manually from the command line by running 'systemctl --user enable harbour-sextant.service' or 'systemctl --user disable harbour-sextant.service'"
                     text: qsTrId("whisperfish-settings-autostart-manual-info")
                 }
                 IconTextSwitch {
@@ -547,7 +547,7 @@ Page {
                     //% "Background mode"
                     text: qsTrId("whisperfish-settings-enable-background-mode")
                     //: Settings page enable background mode description
-                    //% "When enabled, Whisperfish keeps running in the background and can send notifications after the app window has been closed."
+                    //% "When enabled, Sextant keeps running in the background and can send notifications after the app window has been closed."
                     description: qsTrId("whisperfish-settings-enable-background-mode-description")
                     checked: !SettingsBridge.quit_on_ui_close
                     icon.source: "image://theme/icon-m-levels"
@@ -564,7 +564,7 @@ Page {
                     width: parent.width - 2*Theme.horizontalPageMargin
                     enabled: enableQuitOnUiClose.checked
                     //: Settings page quit app button
-                    //% "Quit Whisperfish"
+                    //% "Quit Sextant"
                     text: qsTrId("whisperfish-settings-quit-button")
                     onClicked: {
                         Qt.quit()
@@ -601,7 +601,7 @@ Page {
                 //% "Verbose journal log"
                 text: qsTrId("whisperfish-settings-verbose-journal")
                 //: Settings page enable verbose logging description
-                //% "When enabled, Whisperfish sends verbose output to systemd journal. Requires a restart to take effect."
+                //% "When enabled, Sextant sends verbose output to systemd journal. Requires a restart to take effect."
                 description: qsTrId("whisperfish-settings-verbose-journal-description")
                 checked: SettingsBridge.verbose
                 icon.source: "image://theme/icon-m-about"

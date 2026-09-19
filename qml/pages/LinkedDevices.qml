@@ -207,7 +207,7 @@ Page {
             //% "No linked device"
             text: qsTrId("whisperfish-device-placeholder")
             //: Placeholder hint when no linked device yet
-            //% "Pull down to link Whisperfish to another device"
+            //% "Pull down to link Sextant to another device"
             hintText: qsTrId("whisperfish-device-placeholder-hint")
         }
     }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import "../../js/signalcolors.js" as SignalColors
 
 // This component must be a child of MessageDelegate.
 Row {
@@ -58,9 +59,7 @@ Row {
         expiresIn: modelData.expiresIn != null ? modelData.expiresIn : -1
         expiryStarted: modelData.expiryStarted
 
-        itemColor: isOutbound ?
-                   (highlighted ? Theme.secondaryHighlightColor :
-                                  Theme.secondaryHighlightColor) :
+        itemColor: isOutbound ? SignalColors.TEXT_ON_ACCENT_DIM :
                    (highlighted ? Theme.secondaryHighlightColor :
                                   Theme.secondaryColor)
     }
@@ -103,9 +102,7 @@ Row {
                   '' // no message to show
         horizontalAlignment: isOutbound ? Text.AlignRight : Text.AlignLeft // TODO make configurable
         font.pixelSize: Theme.fontSizeExtraSmall // TODO make configurable
-        color: isOutbound ?
-                   (highlighted ? Theme.secondaryHighlightColor :
-                                  Theme.secondaryHighlightColor) :
+        color: isOutbound ? SignalColors.TEXT_ON_ACCENT_DIM :
                    (highlighted ? Theme.secondaryHighlightColor :
                                   Theme.secondaryColor)
     }

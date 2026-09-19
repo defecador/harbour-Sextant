@@ -14,7 +14,7 @@ moc_*.go
 moc_*.h
 moc.*
 qml/i18n/whisperfish_*.qm
-harbour-whisperfish.pro.user
+harbour-sextant.pro.user
 
 # Vendored Rust sources
 vendor/
@@ -25,7 +25,7 @@ rpm/vendor.toml
 whisperfish-store/src/schema.rs.rej
 whisperfish.sql
 whisperfish.sqlite
-harbour-whisperfish.o
+harbour-sextant.o
 translations/*.qm
 libsignal-build/
 

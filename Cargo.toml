@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "harbour-whisperfish",
+    "harbour-sextant",
     "whisperfish",
     "whisperfish-store",
     "whisperfish-model-macro",
