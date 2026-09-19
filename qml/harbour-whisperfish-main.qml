@@ -298,6 +298,16 @@ ApplicationWindow
             if(m.subText !== undefined) {
                 m.subText = contactName
             }
+
+            // Gated with the sender's name on purpose: a profile picture
+            // identifies the sender just as well as their name does, so it
+            // must not show under "minimal" privacy.
+            var avatar = data.isGroup
+                ? getGroupAvatar(data.groupId)
+                : getRecipientAvatar(data.senderE164, data.senderUuid, data.senderExternalId)
+            if (avatar !== "") {
+                m.icon = avatar
+            }
         }
 
         m.previewBody = m.body
@@ -311,9 +321,6 @@ ApplicationWindow
         m.remoteActions = [ {
             "name": "default",
             "displayName": "Show Conversation",
-            // Doesn't work as-is.
-            // TODO: Drop in Avatar image here.
-            // "icon": "harbour-whisperfish",
             "service": "be.rubdos.harbour-whisperfish",
             "path": "/be/rubdos/whisperfish/message",
             "iface": "be.rubdos.whisperfish.session",
@@ -397,6 +404,16 @@ ApplicationWindow
             if(m.subText !== undefined) {
                 m.subText = contactName
             }
+
+            // Gated with the sender's name on purpose: a profile picture
+            // identifies the sender just as well as their name does, so it
+            // must not show under "minimal" privacy.
+            var avatar = data.isGroup
+                ? getGroupAvatar(data.groupId)
+                : getRecipientAvatar(data.senderE164, data.senderUuid, data.senderExternalId)
+            if (avatar !== "") {
+                m.icon = avatar
+            }
         }
         // XXX: maybe we do want a summary?
 
@@ -411,9 +428,6 @@ ApplicationWindow
         m.remoteActions = [ {
             "name": "default",
             "displayName": "Show Conversation",
-            // Doesn't work as-is.
-            // TODO: Drop in Avatar image here.
-            // "icon": "harbour-whisperfish",
             "service": "be.rubdos.harbour-whisperfish",
             "path": "/be/rubdos/whisperfish/message",
             "iface": "be.rubdos.whisperfish.session",
