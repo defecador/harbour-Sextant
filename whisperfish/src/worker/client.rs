@@ -75,6 +75,7 @@ use crate::gui::StorageReady;
 use crate::model::Calls;
 use crate::model::DeviceModel;
 use crate::model::typing::TypingEvent;
+use crate::model::{qstring_from_option, qstring_from_optional_to_string};
 use crate::platform::QmlApp;
 use crate::store::AciOrPniStorage;
 use crate::store::Storage;
@@ -527,20 +528,19 @@ pub fn message_notification(
     // Needed so the QML side can resolve the sender's/group's avatar for the
     // system notification icon; message_notification() only gets the ORM
     // objects, not a QML-bound Session/Recipient that could look this up itself.
-    let sender_uuid = QString::from(
+    //
+    // These go through the same helpers the Recipient/Session models use, so an
+    // absent value arrives in QML as `undefined` rather than "". getRecipientAvatar()
+    // guards on `undefined`, and an empty string would slip past that guard and
+    // resolve to the avatar *directory* instead of a file.
+    let sender_uuid =
+        qstring_from_optional_to_string(sender_recipient.as_ref().and_then(|x| x.uuid));
+    let sender_external_id = qstring_from_option(
         sender_recipient
             .as_ref()
-            .and_then(|x| x.uuid)
-            .map(|uuid| uuid.to_string())
-            .unwrap_or_default(),
+            .and_then(|x| x.external_id.as_deref()),
     );
-    let sender_external_id = QString::from(
-        sender_recipient
-            .as_ref()
-            .and_then(|x| x.external_id.clone())
-            .unwrap_or_default(),
-    );
-    let group_id = QString::from(group_id.unwrap_or_default());
+    let group_id = qstring_from_option(group_id);
     let message_text = QString::from(message_text.unwrap_or_default());
     let message_id = message_id.unwrap_or(-1);
 
@@ -550,9 +550,9 @@ pub fn message_notification(
     notification.insert("sessionName".into(), session_name.to_qvariant());
     notification.insert("senderName".into(), sender_name.to_qvariant());
     notification.insert("senderE164".into(), sender_e164.to_qvariant());
-    notification.insert("senderUuid".into(), sender_uuid.to_qvariant());
-    notification.insert("senderExternalId".into(), sender_external_id.to_qvariant());
-    notification.insert("groupId".into(), group_id.to_qvariant());
+    notification.insert("senderUuid".into(), sender_uuid);
+    notification.insert("senderExternalId".into(), sender_external_id);
+    notification.insert("groupId".into(), group_id);
     notification.insert("isGroup".into(), QVariant::from(is_group));
 
     // JS object contains either "message" or "isVideoCall"

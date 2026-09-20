@@ -298,13 +298,16 @@ ApplicationWindow
             if(m.subText !== undefined) {
                 m.subText = contactName
             }
-        }
 
-        var avatar = data.isGroup
-            ? getGroupAvatar(data.groupId)
-            : getRecipientAvatar(data.senderE164, data.senderUuid, data.senderExternalId)
-        if (avatar !== "") {
-            m.icon = avatar
+            // Gated with the sender's name on purpose: a profile picture
+            // identifies the sender just as well as their name does, so it
+            // must not show under "minimal" privacy.
+            var avatar = data.isGroup
+                ? getGroupAvatar(data.groupId)
+                : getRecipientAvatar(data.senderE164, data.senderUuid, data.senderExternalId)
+            if (avatar !== "") {
+                m.icon = avatar
+            }
         }
 
         m.previewBody = m.body
@@ -401,15 +404,18 @@ ApplicationWindow
             if(m.subText !== undefined) {
                 m.subText = contactName
             }
+
+            // Gated with the sender's name on purpose: a profile picture
+            // identifies the sender just as well as their name does, so it
+            // must not show under "minimal" privacy.
+            var avatar = data.isGroup
+                ? getGroupAvatar(data.groupId)
+                : getRecipientAvatar(data.senderE164, data.senderUuid, data.senderExternalId)
+            if (avatar !== "") {
+                m.icon = avatar
+            }
         }
         // XXX: maybe we do want a summary?
-
-        var avatar = data.isGroup
-            ? getGroupAvatar(data.groupId)
-            : getRecipientAvatar(data.senderE164, data.senderUuid, data.senderExternalId)
-        if (avatar !== "") {
-            m.icon = avatar
-        }
 
         m.previewBody = m.body
         m.clicked.connect(function() {
