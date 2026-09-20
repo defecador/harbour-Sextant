@@ -148,7 +148,7 @@
     </message>
     <message id="permission-la-data">
         <location filename="../qml/harbour-whisperfish-main.qml" line="744"/>
-        <source>Whisperfish data storage</source>
+        <source>Sextant data storage</source>
         <extracomment>Permission for Whisperfish data storage</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -228,13 +228,13 @@
     </message>
     <message id="whisperfish-about">
         <location filename="../qml/pages/About.qml" line="22"/>
-        <source>About Whisperfish</source>
+        <source>About Sextant</source>
         <extracomment>Title for about page</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-version">
         <location filename="../qml/pages/About.qml" line="35"/>
-        <source>Whisperfish v%1</source>
+        <source>Sextant v%1</source>
         <extracomment>Whisperfish version string</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -252,7 +252,7 @@
     </message>
     <message id="whisperfish-long-description">
         <location filename="../qml/pages/About.qml" line="64"/>
-        <source>Whisperfish is an unofficial, but advanced Signal client for Sailfish OS. Whisperfish is highly usable, but is still considered beta quality software. Make sure to update regularily! Also, check our Wiki and feel free to contribute to it! Do not ever contact the Signal developers about a Whisperfish issue, contact us instead!</source>
+        <source>Sextant is an unofficial, but advanced Signal client for Sailfish OS, forked from Whisperfish. Sextant is highly usable, but is still considered beta quality software. Make sure to update regularily! Do not ever contact the Signal developers about a Sextant issue, contact us instead!</source>
         <oldsource>Whisperfish is an unofficial, but advanced Signal client for Sailfish OS. Whisperfish is highly usable, but is still considered beta quality software. Make sure to update regularily! Also, check our Wiki and feel free to contribute to it! Do not ever contact the Signal developers about a Whisperfish issue, contact us instead!.</oldsource>
         <extracomment>Whisperfish description, longer version, also for Jolla Store</extracomment>
         <translation type="unfinished"></translation>
@@ -537,7 +537,7 @@
     </message>
     <message id="whisperfish-device-placeholder-hint">
         <location filename="../qml/pages/LinkedDevices.qml" line="211"/>
-        <source>Pull down to link Whisperfish to another device</source>
+        <source>Pull down to link Sextant to another device</source>
         <extracomment>Placeholder hint when no linked device yet</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -549,7 +549,7 @@
     </message>
     <message id="whisperfish-about-menu">
         <location filename="../qml/pages/MainPage.qml" line="108"/>
-        <source>About Whisperfish</source>
+        <source>About Sextant</source>
         <extracomment>About whisperfish menu item</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -561,7 +561,7 @@
     </message>
     <message id="whisperfish-update-reminder-body">
         <location filename="../qml/pages/MainPage.qml" line="44"/>
-        <source>This Whisperfish release is more than 90 days old. Please check for an update in order to keep Whisperfish running smoothly.</source>
+        <source>This Sextant release is more than 90 days old. Please check for an update in order to keep Sextant running smoothly.</source>
         <extracomment>About whisperfish menu item</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -987,7 +987,7 @@ Summary of all selected recipients, e.g. &quot;Bob, Jane, 75553243&quot;</extrac
     </message>
     <message id="whisperfish-initial-setup-welcome-title">
         <location filename="../qml/pages/SetupPasswordPage.qml" line="18"/>
-        <source>Welcome to Whisperfish</source>
+        <source>Welcome to Sextant</source>
         <extracomment>welcome screen title when creating a new database</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -1050,7 +1050,7 @@ Summary of all selected recipients, e.g. &quot;Bob, Jane, 75553243&quot;</extrac
     </message>
     <message id="whisperfish-unlock-welcome-title">
         <location filename="../qml/pages/UnlockPage.qml" line="26"/>
-        <source>Whisperfish</source>
+        <source>Sextant</source>
         <extracomment>unlock page welcome title, centered on screen</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -1101,7 +1101,7 @@ Summary of all selected recipients, e.g. &quot;Bob, Jane, 75553243&quot;</extrac
     </message>
     <message id="whisperfish-password-info">
         <location filename="../qml/pages/SetupPasswordPage.qml" line="26"/>
-        <source>Whisperfish stores identity keys, session state, and local message data encrypted on disk. The password you set is not stored anywhere and you will not be able to restore your data if you lose your password. Note: Attachments are currently stored unencrypted. You can disable storing of attachments in the Settings page.</source>
+        <source>Sextant stores identity keys, session state, and local message data encrypted on disk. The password you set is not stored anywhere and you will not be able to restore your data if you lose your password. Note: Attachments are currently stored unencrypted. You can disable storing of attachments in the Settings page.</source>
         <extracomment>Whisperfish password informational message</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -1336,7 +1336,7 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-settings-enable-background-mode-description">
         <location filename="../qml/pages/Settings.qml" line="551"/>
-        <source>When enabled, Whisperfish keeps running in the background and can send notifications after the app window has been closed.</source>
+        <source>When enabled, Sextant keeps running in the background and can send notifications after the app window has been closed.</source>
         <oldsource>When enabled, Whisperfish starts automatically after each boot. If storage encryption is enabled or background-mode is off, the UI will be shown, otherwise the app starts in the background.</oldsource>
         <extracomment>Settings page enable background mode description</extracomment>
         <translation type="unfinished"></translation>
@@ -1379,7 +1379,7 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-settings-notifications-disable-description">
         <location filename="../qml/pages/Settings.qml" line="405"/>
-        <source>Whisperfish will not display any notification</source>
+        <source>Sextant will not display any notification</source>
         <extracomment>Settings page, turn notifications off description</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -1452,13 +1452,13 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-settings-enable-link-previews-description">
         <location filename="../qml/pages/Settings.qml" line="154"/>
-        <source>Create and send previews of the links you send in messages. Note: Feature not yet implemented in Whisperfish.</source>
+        <source>Create and send previews of the links you send in messages. Note: Feature not yet implemented in Sextant.</source>
         <extracomment>Settings page enable link previews description</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-settings-notifications-minimise-description">
         <location filename="../qml/pages/Settings.qml" line="170"/>
-        <source>If turned on, Whisperfish will suppress all but the first notification from each session.</source>
+        <source>If turned on, Sextant will suppress all but the first notification from each session.</source>
         <extracomment>Settings page notifications show minimum number of notifications description</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -1576,7 +1576,7 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-settings-enable-autostart-description">
         <location filename="../qml/pages/Settings.qml" line="481"/>
-        <source>When enabled, Whisperfish starts automatically after each boot. If storage encryption is enabled or background-mode is off, the UI will be shown, otherwise the app starts in the background.</source>
+        <source>When enabled, Sextant starts automatically after each boot. If storage encryption is enabled or background-mode is off, the UI will be shown, otherwise the app starts in the background.</source>
         <extracomment>Settings page enable autostart description</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -1600,20 +1600,20 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-settings-auto-unlock-password-info">
         <location filename="../qml/pages/Settings.qml" line="530"/>
-        <source>You can enter your password to make Whisperfish unlock the database automatically at startup. Please note that the password is stored in plain text, and as such usage of this feature is not recommended.</source>
+        <source>You can enter your password to make Sextant unlock the database automatically at startup. Please note that the password is stored in plain text, and as such usage of this feature is not recommended.</source>
         <oldsource>You can enter your password to make Whisperfish unlock the database automatically at startup. Please note that the password is stored in plain text, and as such usage of this feature is not recommened.</oldsource>
         <extracomment>Settings page info about setting auto unlock password</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-settings-autostart-manual-info">
         <location filename="../qml/pages/Settings.qml" line="541"/>
-        <source>Whisperfish does not have the permission to change the autostart settings. You can enable or disable autostart manually from the command line by running &apos;systemctl --user enable harbour-whisperfish.service&apos; or &apos;systemctl --user disable harbour-whisperfish.service&apos;</source>
+        <source>Sextant does not have the permission to change the autostart settings. You can enable or disable autostart manually from the command line by running &apos;systemctl --user enable harbour-whisperfish.service&apos; or &apos;systemctl --user disable harbour-whisperfish.service&apos;</source>
         <extracomment>Settings page info how to enable autostart manually</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-settings-quit-button">
         <location filename="../qml/pages/Settings.qml" line="568"/>
-        <source>Quit Whisperfish</source>
+        <source>Quit Sextant</source>
         <extracomment>Settings page quit app button</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -1644,7 +1644,7 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-settings-verbose-journal-description">
         <location filename="../qml/pages/Settings.qml" line="605"/>
-        <source>When enabled, Whisperfish sends verbose output to systemd journal. Requires a restart to take effect.</source>
+        <source>When enabled, Sextant sends verbose output to systemd journal. Requires a restart to take effect.</source>
         <extracomment>Settings page enable verbose logging description</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -1859,7 +1859,7 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-info-page-default-title">
         <location filename="../qml/components/BlockingInfoPageBase.qml" line="17"/>
-        <source>Whisperfish</source>
+        <source>Sextant</source>
         <extracomment>default title of full-screen info pages (below the icon)</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -1871,7 +1871,7 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-fatal-error-hint">
         <location filename="../qml/pages/FatalErrorPage.qml" line="20"/>
-        <source>Please restart Whisperfish. If the problem persists and appears to be an issue with Whisperfish, please report the issue.</source>
+        <source>Please restart Sextant. If the problem persists and appears to be an issue with Sextant, please report the issue.</source>
         <extracomment>generic hint on what to do after a fatal error occurred (error message will be shown separately)</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -2417,7 +2417,7 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-service-message-not-supported">
         <location filename="../qml/delegates/ServiceMessageDelegate.qml" line="337"/>
-        <source>This service message of is not yet supported by Whisperfish. Please file a bug report. (Flags: %1, Type: %2, Contents: &quot;%3&quot;)</source>
+        <source>This service message of is not yet supported by Sextant. Please file a bug report. (Flags: %1, Type: %2, Contents: &quot;%3&quot;)</source>
         <oldsource>This service message is not yet supported by Whisperfish. Please file a bug report. (Type: %1)</oldsource>
         <extracomment>Service message, %1 is an integer, %2 is a word, %3 is the message text (if any)</extracomment>
         <translation type="unfinished"></translation>
@@ -2613,7 +2613,7 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-registration-type-message">
         <location filename="../qml/pages/SetupRegistrationTypePage.qml" line="19"/>
-        <source>Do you want to register Whisperfish as primariy device or link it as secondary device to an existing Signal app?</source>
+        <source>Do you want to register Sextant as primariy device or link it as secondary device to an existing Signal app?</source>
         <oldsource>Do you want to register whisperfish as primariy device or link it as secondary device to an existing signal app?</oldsource>
         <extracomment>registration type prompt text</extracomment>
         <translation type="unfinished"></translation>
@@ -2760,7 +2760,7 @@ Settings page share contacts</extracomment>
         <location filename="../qml/pages/TestCaptchaPage.qml" line="19"/>
         <location filename="../qml/pages/TestCaptchaPage.qml" line="53"/>
         <location filename="../qml/pages/TestCaptchaPage.qml" line="84"/>
-        <source>You can use this page to test the Whisperfish captcha challenge integration</source>
+        <source>You can use this page to test the Sextant captcha challenge integration</source>
         <extracomment>Captcha test page description</extracomment>
         <translation type="unfinished"></translation>
     </message>

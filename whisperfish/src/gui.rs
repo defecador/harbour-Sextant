@@ -375,7 +375,7 @@ pub fn run(config: crate::config::SignalConfig) -> Result<(), anyhow::Error> {
         let long_version: QString = long_version().into();
         tracing::info!("QmlApp::application loaded - version {}", long_version);
         let version: QString = env!("CARGO_PKG_VERSION").into();
-        app.set_title("Whisperfish".into());
+        app.set_title("Sextant".into());
         app.set_application_version(version.clone());
         app.install_default_translator().unwrap();
 

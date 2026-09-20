@@ -4390,7 +4390,7 @@ impl Handler<ExportAttachment> for ClientActor {
             tracing::error!("Could not find target directory for attachment {id}");
             return;
         };
-        target_dir = target_dir.join("Whisperfish");
+        target_dir = target_dir.join("Sextant");
 
         for (path, att_type) in [
             (&attachment.absolute_original_path(), "original"),
