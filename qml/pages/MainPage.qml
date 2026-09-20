@@ -246,7 +246,7 @@ Page {
             anchors.fill: parent
             spacing: 0
             header: PageHeader {
-                title: "Whisperfish"
+                title: "Sextant"
                 description: visualSessionModel.filterOnGroup === "active"
                                //: Sextant subtitle for active conversations aka. "inbox"
                                //% "Conversations"
