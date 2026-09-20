@@ -26,6 +26,10 @@ fs2 = "0.4.3"
 url = "2"
 
 reqwest-websocket = "0.6"
+# Only for the types libsignal-service takes in its public API (`Method`).
+# Must stay on the same major as libsignal-service's own dependency, or those
+# become distinct types; features are left to whoever pulls it in properly.
+reqwest = { version = "0.13", default-features = false }
 
 blurhash = "=0.2.3"
 percent-encoding = "2.3"

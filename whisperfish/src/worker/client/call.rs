@@ -5,16 +5,17 @@ use actix::prelude::*;
 use chrono::Utc;
 use libsignal_service::{
     ServiceIdExt,
+    configuration::Endpoint,
     content::Metadata,
     proto::{
         CallMessage,
         call_message::{Answer, Busy, Hangup, IceUpdate, Offer, offer},
     },
     protocol::DeviceId,
-    push_service::DEFAULT_DEVICE_ID,
+    push_service::{DEFAULT_DEVICE_ID, HttpAuthOverride, PushService},
 };
 use ringrtc::{
-    common::{CallId, CallMediaType},
+    common::{CallConfig, CallId, CallMediaType},
     core::{
         call_manager::CallManager,
         signaling::{
@@ -22,6 +23,7 @@ use ringrtc::{
         },
     },
     lite::http::DelegatingClient,
+    webrtc::peer_connection_factory::{IceServer, PeerConnectionFactory},
 };
 
 use super::{Notification, message_notification};
@@ -31,19 +33,44 @@ mod call_manager;
 #[derive(Debug)]
 pub(super) struct WhisperfishCallManager {
     manager: CallManager<ringrtc::native::NativePlatform>,
+    /// Kept alive so a [`NativeCallContext`] can be built per call; see
+    /// [`WhisperfishCallManager::proceed`].
+    ///
+    /// [`NativeCallContext`]: ringrtc::native::NativeCallContext
+    factory: PeerConnectionFactory,
 }
 
 impl WhisperfishCallManager {
     pub fn new(client: actix::Addr<super::ClientActor>) -> Self {
-        let platform = call_manager::new_native_platform(client).unwrap();
+        let parts = call_manager::new_native_platform(client).unwrap();
         let client = DelegatingClient::new(call_manager::WhisperfishRingRtcHttpClient::default());
         Self {
-            manager: CallManager::new(platform, client).expect("initialized call manager"),
+            manager: CallManager::new(parts.platform, client).expect("initialized call manager"),
+            factory: parts.factory,
         }
     }
-}
 
-impl WhisperfishCallManager {}
+    /// Hand RingRTC the call context so it can build a PeerConnection.
+    ///
+    /// RingRTC's native platform deliberately splits call setup in two: it
+    /// reports `Incoming`/`Outgoing` and then *waits* for the app to proceed,
+    /// which is the app's chance to ask for permission or fetch ICE servers
+    /// first. Until `proceed` lands there is no PeerConnection, so no SDP offer
+    /// is ever produced and the call dies as `EndReason::InternalFailure`.
+    ///
+    /// This is exactly the handshake `ringrtc/src/rust/src/bin/direct.rs` does.
+    fn proceed(
+        &mut self,
+        call_id: CallId,
+        ice_servers: Vec<IceServer>,
+        hide_ip: bool,
+    ) -> anyhow::Result<()> {
+        let context = call_manager::new_call_context(&self.factory, ice_servers, hide_ip)?;
+        self.manager
+            .proceed(call_id, context, CallConfig::default(), None)?;
+        Ok(())
+    }
+}
 
 impl super::ClientActor {
     fn call_state(&mut self) -> &mut WhisperfishCallManager {
@@ -451,7 +478,7 @@ fn call_type_from_call_media_type(media_type: &CallMediaType) -> orm::CallType {
 impl Handler<CallState> for super::ClientActor {
     type Result = ();
 
-    #[tracing::instrument(skip(self, _ctx))]
+    #[tracing::instrument(skip(self, ctx))]
     fn handle(
         &mut self,
         CallState {
@@ -459,7 +486,7 @@ impl Handler<CallState> for super::ClientActor {
             call_id,
             state,
         }: CallState,
-        _ctx: &mut Self::Context,
+        ctx: &mut Self::Context,
     ) -> Self::Result {
         // Map the call state to the message and call storage
         let storage = self.storage.as_ref().expect("initialized storage");
@@ -529,7 +556,22 @@ impl Handler<CallState> for super::ClientActor {
             ringrtc::native::CallState::Ringing
             | ringrtc::native::CallState::Connected
             | ringrtc::native::CallState::Connecting
-            | ringrtc::native::CallState::Concluded => tracing::error!("unimplemented call state"),
+            | ringrtc::native::CallState::Concluded => {
+                // Progress notifications; RingRTC drives the media itself, so
+                // there is nothing for the store to do here.
+                tracing::info!(?state, "call state");
+            }
+        }
+
+        // RingRTC reports the call and then waits for us to hand it a call
+        // context before it will build a PeerConnection. Do that off the back
+        // of this message rather than inline: fetching ICE servers is a network
+        // round trip, and RingRTC explicitly allows proceed() to be deferred.
+        if matches!(
+            state,
+            ringrtc::native::CallState::Incoming(_) | ringrtc::native::CallState::Outgoing(_)
+        ) {
+            ctx.notify(ProceedWithCall { call_id });
         }
 
         // Map the call state to the UI
@@ -538,6 +580,122 @@ impl Handler<CallState> for super::ClientActor {
             .borrow_mut()
             .handle_state(remote_peer_id, call_id, state);
     }
+}
+
+/// Signal's ICE (STUN/TURN) relay credentials, from `GET /v2/calling/relays`.
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct CallingRelay {
+    username: String,
+    password: String,
+    #[serde(default)]
+    urls: Vec<String>,
+    #[serde(default)]
+    urls_with_ips: Vec<String>,
+    #[serde(default)]
+    hostname: Option<String>,
+}
+
+#[derive(Clone, Debug, serde::Deserialize)]
+struct CallingRelays {
+    #[serde(default)]
+    relays: Vec<CallingRelay>,
+}
+
+impl CallingRelay {
+    /// Signal hands out each relay twice over: once by hostname, and once by
+    /// pre-resolved IP with the hostname carried alongside for TLS. The second
+    /// form lets a call connect without a DNS lookup, so offer both.
+    fn to_ice_servers(&self) -> Vec<IceServer> {
+        let mut servers = Vec::with_capacity(2);
+        if !self.urls.is_empty() {
+            servers.push(IceServer::new(
+                self.username.clone(),
+                self.password.clone(),
+                String::new(),
+                self.urls.clone(),
+            ));
+        }
+        if !self.urls_with_ips.is_empty() {
+            servers.push(IceServer::new(
+                self.username.clone(),
+                self.password.clone(),
+                self.hostname.clone().unwrap_or_default(),
+                self.urls_with_ips.clone(),
+            ));
+        }
+        servers
+    }
+}
+
+#[derive(actix::Message)]
+#[rtype(result = "()")]
+struct ProceedWithCall {
+    call_id: CallId,
+}
+
+impl Handler<ProceedWithCall> for super::ClientActor {
+    type Result = ResponseActFuture<Self, ()>;
+
+    #[tracing::instrument(skip(self, _ctx))]
+    fn handle(
+        &mut self,
+        ProceedWithCall { call_id }: ProceedWithCall,
+        _ctx: &mut Self::Context,
+    ) -> Self::Result {
+        let service = self.authenticated_service();
+
+        Box::pin(
+            async move { fetch_ice_servers(service).await }
+                .into_actor(self)
+                .map(move |relays, act, _ctx| {
+                    let ice_servers = match relays {
+                        Ok(relays) => relays,
+                        Err(e) => {
+                            // Not fatal: without relays a call can still connect
+                            // over host candidates on the same network. It will
+                            // fail across NAT, which is what the warning is for.
+                            tracing::warn!(
+                                "could not fetch ICE servers ({e}); \
+                                 proceeding with host candidates only"
+                            );
+                            Vec::new()
+                        }
+                    };
+
+                    // "Always relay" is not exposed as a setting yet; allowing a
+                    // direct connection is Signal's own default.
+                    const HIDE_IP: bool = false;
+
+                    if let Err(e) = act.call_state().proceed(call_id, ice_servers, HIDE_IP) {
+                        tracing::error!("could not proceed with call: {e}");
+                    }
+                }),
+        )
+    }
+}
+
+#[tracing::instrument(skip(service))]
+async fn fetch_ice_servers(service: PushService) -> anyhow::Result<Vec<IceServer>> {
+    let response = service
+        .request(
+            reqwest::Method::GET,
+            Endpoint::service("/v2/calling/relays"),
+            HttpAuthOverride::NoOverride,
+        )?
+        .send()
+        .await?
+        .error_for_status()?;
+
+    let relays: CallingRelays = response.json().await?;
+    let ice_servers: Vec<_> = relays
+        .relays
+        .iter()
+        .flat_map(CallingRelay::to_ice_servers)
+        .collect();
+
+    tracing::info!("fetched {} ICE server entries", ice_servers.len());
+    Ok(ice_servers)
 }
 
 impl Handler<AnswerCall> for super::ClientActor {
@@ -550,20 +708,13 @@ impl Handler<AnswerCall> for super::ClientActor {
         _ctx: &mut Self::Context,
     ) -> Self::Result {
         tracing::info!("accepting call");
+        // `proceed` already ran when the call was reported as Incoming, so the
+        // PeerConnection exists by now and this only flips it to accepted.
         let call_state = self.call_state();
         call_state
             .manager
             .accept_call(call_id)
             .expect("answered call");
-        // call_state
-        //     .manager
-        //     .proceed(
-        //         call_id,
-        //         NativeCallContext::new(),
-        //         CallConfig::default(),
-        //         None, // audio level interval
-        //     )
-        //     .expect("proceed with call");
     }
 }
 

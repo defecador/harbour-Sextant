@@ -2,15 +2,44 @@ use libsignal_service::proto::CallMessage;
 use ringrtc::{
     lite::http,
     native::{CallStateHandler, GroupUpdateHandler, SignalingSender},
-    webrtc::peer_connection_factory::{AudioConfig, PeerConnectionFactory},
+    webrtc::{
+        media::{VideoFrame, VideoSink},
+        peer_connection_factory::{AudioConfig, PeerConnectionFactory},
+    },
 };
 
 #[derive(Default, Debug)]
 pub struct WhisperfishRingRtcHttpClient {}
 
 impl http::Delegate for WhisperfishRingRtcHttpClient {
-    fn send_request(&self, _request_id: u32, _request: http::Request) {
-        todo!()
+    fn send_request(&self, request_id: u32, request: http::Request) {
+        // RingRTC uses this delegate for its own HTTP traffic, which today only
+        // covers group calls (SFU membership, call links). We don't support
+        // those, and never answering is the same as a request that never
+        // completes — which is what RingRTC already has to tolerate offline.
+        // Do NOT make this a `todo!()`: it runs on RingRTC's worker thread, so
+        // a panic here takes down the call machinery rather than one request.
+        tracing::warn!(
+            request_id,
+            method = ?request.method,
+            "ignoring RingRTC HTTP request; only 1:1 calls are supported"
+        );
+    }
+}
+
+/// Discards incoming video frames.
+///
+/// `NativeCallContext` requires a sink even for audio calls. Video rendering
+/// isn't wired to QML yet, so frames are counted and dropped — the buffer is
+/// shared with the decoder and must be released promptly or video stalls.
+#[derive(Clone, Debug, Default)]
+struct DiscardingVideoSink {}
+
+impl VideoSink for DiscardingVideoSink {
+    fn on_video_frame(&self, _demux_id: ringrtc::lite::sfu::DemuxId, _frame: VideoFrame) {}
+
+    fn box_clone(&self) -> Box<dyn VideoSink> {
+        Box::new(self.clone())
     }
 }
 
@@ -176,28 +205,39 @@ impl CallStateHandler for WhisperfishStateHandler {
         Ok(())
     }
 
+    // Everything below reports call progress that we don't surface in the UI
+    // yet. They must still return `Ok`: RingRTC calls them from its own worker
+    // thread during a live call, so a `todo!()` here panics that thread and
+    // tears down the call instead of merely skipping an update.
+
+    #[tracing::instrument(skip(self))]
     fn handle_remote_audio_state(
         &self,
-        _remote_peer_id: &str,
-        _enabled: bool,
+        remote_peer_id: &str,
+        enabled: bool,
     ) -> ringrtc::common::Result<()> {
-        todo!()
+        tracing::debug!(enabled, "remote audio state changed");
+        Ok(())
     }
 
+    #[tracing::instrument(skip(self))]
     fn handle_remote_video_state(
         &self,
-        _remote_peer_id: &str,
-        _enabled: bool,
+        remote_peer_id: &str,
+        enabled: bool,
     ) -> ringrtc::common::Result<()> {
-        todo!()
+        tracing::debug!(enabled, "remote video state changed");
+        Ok(())
     }
 
+    #[tracing::instrument(skip(self))]
     fn handle_remote_sharing_screen(
         &self,
-        _remote_peer_id: &str,
-        _enabled: bool,
+        remote_peer_id: &str,
+        enabled: bool,
     ) -> ringrtc::common::Result<()> {
-        todo!()
+        tracing::debug!(enabled, "remote screen sharing changed");
+        Ok(())
     }
 
     #[tracing::instrument(skip(self))]
@@ -206,8 +246,11 @@ impl CallStateHandler for WhisperfishStateHandler {
         remote_peer_id: &str,
         network_route: ringrtc::webrtc::peer_connection_observer::NetworkRoute,
     ) -> ringrtc::common::Result<()> {
-        tracing::warn!("unimplemented network route");
-        todo!()
+        // Worth an info: this is the first solid evidence that ICE picked a
+        // candidate pair, and the local adapter type says whether the call went
+        // direct or through a relay.
+        tracing::info!(?network_route, "network route established");
+        Ok(())
     }
 
     fn handle_audio_levels(
@@ -216,15 +259,18 @@ impl CallStateHandler for WhisperfishStateHandler {
         _captured_level: ringrtc::webrtc::peer_connection::AudioLevel,
         _received_level: ringrtc::webrtc::peer_connection::AudioLevel,
     ) -> ringrtc::common::Result<()> {
-        todo!()
+        // Fires several times per second; logging it would drown the journal.
+        Ok(())
     }
 
+    #[tracing::instrument(skip(self))]
     fn handle_low_bandwidth_for_video(
         &self,
-        _remote_peer_id: &str,
-        _recovered: bool,
+        remote_peer_id: &str,
+        recovered: bool,
     ) -> ringrtc::common::Result<()> {
-        todo!()
+        tracing::debug!(recovered, "low bandwidth for video");
+        Ok(())
     }
 }
 
@@ -235,17 +281,54 @@ struct WhisperfishGroupUpdateHandler {
 }
 
 impl GroupUpdateHandler for WhisperfishGroupUpdateHandler {
+    #[tracing::instrument(skip(self, update))]
     fn handle_group_update(
         &self,
-        _update: ringrtc::native::GroupUpdate,
+        update: ringrtc::native::GroupUpdate,
     ) -> ringrtc::common::Result<()> {
-        todo!()
+        // Group calls aren't supported; see the HTTP delegate above for why
+        // this logs rather than panics.
+        tracing::warn!(%update, "ignoring group call update");
+        Ok(())
     }
+}
+
+/// Builds a fresh [`NativeCallContext`] for a call.
+///
+/// RingRTC takes the outgoing tracks and ICE servers through the call context,
+/// which is only ever handed over via `CallManager::proceed`. The tracks come
+/// from the same factory the platform was built with, so the factory has to
+/// outlive `new_native_platform` — hence [`NativePlatformParts`].
+///
+/// [`NativeCallContext`]: ringrtc::native::NativeCallContext
+pub fn new_call_context(
+    factory: &PeerConnectionFactory,
+    ice_servers: Vec<ringrtc::webrtc::peer_connection_factory::IceServer>,
+    hide_ip: bool,
+) -> anyhow::Result<ringrtc::native::NativeCallContext> {
+    let outgoing_audio_track = factory.create_outgoing_audio_track()?;
+    let outgoing_video_source = factory.create_outgoing_video_source()?;
+    let outgoing_video_track = factory.create_outgoing_video_track(&outgoing_video_source)?;
+
+    Ok(ringrtc::native::NativeCallContext::new(
+        hide_ip,
+        ice_servers,
+        outgoing_audio_track,
+        outgoing_video_track,
+        Box::new(DiscardingVideoSink::default()),
+    ))
+}
+
+pub struct NativePlatformParts {
+    pub platform: ringrtc::native::NativePlatform,
+    /// Cloned handle onto the same factory the platform uses, kept so call
+    /// contexts can be built later. `PeerConnectionFactory` is refcounted.
+    pub factory: PeerConnectionFactory,
 }
 
 pub fn new_native_platform(
     client: actix::Addr<crate::worker::ClientActor>,
-) -> anyhow::Result<ringrtc::native::NativePlatform> {
+) -> anyhow::Result<NativePlatformParts> {
     let connection_factory = PeerConnectionFactory::new(&AudioConfig::default(), false)?;
     let signaling_sender = Box::new(WhisperfishSignalingSender {
         client: client.clone(),
@@ -256,11 +339,16 @@ pub fn new_native_platform(
     });
     let group_handler = Box::new(WhisperfishGroupUpdateHandler { client });
 
-    Ok(ringrtc::native::NativePlatform::new(
-        connection_factory,
+    let platform = ringrtc::native::NativePlatform::new(
+        connection_factory.clone(),
         signaling_sender,
         SHOULD_ASSUME_MESSAGES_SENT,
         state_handler,
         group_handler,
-    ))
+    );
+
+    Ok(NativePlatformParts {
+        platform,
+        factory: connection_factory,
+    })
 }
