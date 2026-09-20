@@ -108,6 +108,9 @@ Page {
                + (expiringMessages ? "⏱" : "")
         isGroup: root.isValid && root.isGroup
         anchors.top: parent.top
+        // Sits flush against the top of the page otherwise, which crowds the
+        // status bar; drop it by one padding step for a little breathing room.
+        anchors.topMargin: Theme.paddingLarge
         description: {
             if (!root.isValid) {
                 return "";
