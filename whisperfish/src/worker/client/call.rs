@@ -643,34 +643,46 @@ impl Handler<ProceedWithCall> for super::ClientActor {
         ProceedWithCall { call_id }: ProceedWithCall,
         _ctx: &mut Self::Context,
     ) -> Self::Result {
-        let service = self.authenticated_service();
+        // authenticated_service() panics without credentials, and this runs on
+        // the actor that carries the whole client — losing it would take
+        // messaging down with the call.
+        let service = if self.credentials.is_some() {
+            Some(self.authenticated_service())
+        } else {
+            None
+        };
 
         Box::pin(
-            async move { fetch_ice_servers(service).await }
-                .into_actor(self)
-                .map(move |relays, act, _ctx| {
-                    let ice_servers = match relays {
-                        Ok(relays) => relays,
-                        Err(e) => {
-                            // Not fatal: without relays a call can still connect
-                            // over host candidates on the same network. It will
-                            // fail across NAT, which is what the warning is for.
-                            tracing::warn!(
-                                "could not fetch ICE servers ({e}); \
-                                 proceeding with host candidates only"
-                            );
-                            Vec::new()
-                        }
-                    };
-
-                    // "Always relay" is not exposed as a setting yet; allowing a
-                    // direct connection is Signal's own default.
-                    const HIDE_IP: bool = false;
-
-                    if let Err(e) = act.call_state().proceed(call_id, ice_servers, HIDE_IP) {
-                        tracing::error!("could not proceed with call: {e}");
+            async move {
+                match service {
+                    Some(service) => fetch_ice_servers(service).await,
+                    None => Err(anyhow::anyhow!("not registered")),
+                }
+            }
+            .into_actor(self)
+            .map(move |relays, act, _ctx| {
+                let ice_servers = match relays {
+                    Ok(relays) => relays,
+                    Err(e) => {
+                        // Not fatal: without relays a call can still connect
+                        // over host candidates on the same network. It will
+                        // fail across NAT, which is what the warning is for.
+                        tracing::warn!(
+                            "could not fetch ICE servers ({e}); \
+                             proceeding with host candidates only"
+                        );
+                        Vec::new()
                     }
-                }),
+                };
+
+                // "Always relay" is not exposed as a setting yet; allowing a
+                // direct connection is Signal's own default.
+                const HIDE_IP: bool = false;
+
+                if let Err(e) = act.call_state().proceed(call_id, ice_servers, HIDE_IP) {
+                    tracing::error!("could not proceed with call: {e}");
+                }
+            }),
         )
     }
 }
