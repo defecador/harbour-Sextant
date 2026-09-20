@@ -148,24 +148,21 @@ Page {
          */
         DelegateModel {
             id: visualSessionModel
-            property bool hasArchived: false
+            property bool hasArchived: archivedItems.count > 0
 
             // Take the messages from "unsorted" group, and
             // push them either into "archived" or "artive"
             function sortToGroups() {
                 var item
-                var atLeastOneArchived = false
                 while (unsortedItems.count > 0) {
                     item = unsortedItems.get(0)
 
                     if(item.model.isArchived) {
                         item.groups = "archived"
-                        atLeastOneArchived = true
                     } else {
                         item.groups = "active"
                     }
                 }
-                visualSessionModel.hasArchived = atLeastOneArchived
             }
 
             // "Update was requested."
@@ -174,8 +171,9 @@ Page {
             // This triggers the placement logic.
             function clearItemGroup(sessionId) {
                 var item
+                var i
                 if(filterOnGroup === "active") {
-                    for(var i = 0; i < activeItems.count; i++) {
+                    for(i = 0; i < activeItems.count; i++) {
                         item = activeItems.get(i)
                         if(item.model.id === sessionId) {
                             item.groups = "unsorted"
@@ -183,7 +181,7 @@ Page {
                         }
                     }
                 } else {
-                    for(var i = 0; i < archivedItems.count; i++) {
+                    for(i = 0; i < archivedItems.count; i++) {
                         item = archivedItems.get(i)
                         if(item.model.id === sessionId) {
                             item.groups = "unsorted"

@@ -442,6 +442,8 @@ pub struct ClientActor {
     storage: Option<Storage>,
     config: std::sync::Arc<crate::config::SignalConfig>,
     identified_websocket: watch::Sender<Option<std::sync::Arc<SignalWebSocket<Identified>>>>,
+    unauthenticated_service: Option<PushService>,
+    authenticated_service: Option<PushService>,
 
     message_stream_handle: Option<SpawnHandle>,
 
@@ -620,6 +622,8 @@ impl ClientActor {
             storage: None,
             config,
             identified_websocket: watch::channel(None).0,
+            authenticated_service: None,
+            unauthenticated_service: None,
 
             message_stream_handle: None,
 
@@ -678,20 +682,27 @@ impl ClientActor {
         crate::user_agent()
     }
 
-    fn unauthenticated_service(&self) -> PushService {
-        PushService::new(self.signal_server(), None, self.user_agent())
-    }
-
-    fn authenticated_service_with_credentials(
-        &self,
-        credentials: ServiceCredentials,
-    ) -> PushService {
-        PushService::new(self.signal_server(), Some(credentials), self.user_agent())
+    fn unauthenticated_service(&mut self) -> PushService {
+        if let Some(u_service) = &self.unauthenticated_service {
+            return u_service.clone();
+        }
+        let u_service = PushService::new(self.signal_server(), None, self.user_agent());
+        self.unauthenticated_service = Some(u_service.clone());
+        u_service
     }
 
     /// Panics if no authentication credentials are set.
-    fn authenticated_service(&self) -> PushService {
-        self.authenticated_service_with_credentials(self.credentials.clone().unwrap())
+    fn authenticated_service(&mut self) -> PushService {
+        if let Some(i_service) = &self.authenticated_service {
+            return i_service.clone();
+        }
+        let i_service = PushService::new(
+            self.signal_server(),
+            Some(self.credentials.clone().unwrap()),
+            self.user_agent(),
+        );
+        self.authenticated_service = Some(i_service.clone());
+        i_service
     }
 
     fn identified_websocket(
@@ -718,7 +729,7 @@ impl ClientActor {
     }
 
     fn unidentified_websocket(
-        &self,
+        &mut self,
     ) -> impl Future<Output = Result<SignalWebSocket<Unidentified>, ServiceError>> + use<> {
         let mut u_service = self.unauthenticated_service();
         async move {
@@ -729,7 +740,7 @@ impl ClientActor {
     }
 
     fn message_sender(
-        &self,
+        &mut self,
     ) -> impl Future<Output = Result<MessageSender<AciOrPniStorage>, ServiceError>> + use<> {
         let storage = self.storage.clone().unwrap();
         let service = self.authenticated_service();
@@ -836,44 +847,41 @@ impl ClientActor {
         read_receipts_enabled: bool,
     ) {
         let storage = self.storage.as_ref().unwrap();
+
+        // Process only common incoming messages.
         let mut messages = storage.fetch_messages_by_ids(message_ids);
         messages.retain(|m| m.message_type.is_none());
-        let mut sessions: HashMap<i32, orm::Session> = HashMap::new();
 
-        // Iterate over messages
-
-        for message in messages.iter() {
-            sessions.entry(message.session_id).or_insert_with(|| {
-                storage
-                    .fetch_session_by_id(message.session_id)
-                    .expect("existing session for message")
-            });
+        // Fetch sender / send-to recipients in a batch
+        let mut recipients: HashMap<i32, orm::Recipient> = HashMap::new();
+        for m in messages.iter() {
+            if let Some(r_id) = m.sender_recipient_id {
+                recipients.entry(r_id).or_insert_with(|| {
+                    storage
+                        .fetch_recipient_by_id(r_id)
+                        .expect("existing sender recipient for message")
+                });
+            }
         }
 
         tracing::trace!(
-            "Sending read receipts for {} messages in {} sessions",
+            "Sending read receipts for {} messages from {} senders",
             messages.len(),
-            sessions.len()
+            recipients.len()
         );
 
-        // Synchronize to other own devices (if any)
+        // Sync to own devices.
         let read: Vec<Read> = messages
             .iter()
             .filter_map(|m| {
-                if let Some(r_id) = m.sender_recipient_id {
-                    // XXX database query in a loop
-                    if let Some(recipient) = storage.fetch_recipient_by_id(r_id) {
-                        Some(Read {
-                            sender_aci: recipient.uuid.map(|u| u.to_string()),
-                            sender_aci_binary: recipient.uuid.map(|u| u.as_bytes().to_vec()),
-                            timestamp: Some(m.server_timestamp.and_utc().timestamp_millis() as u64),
-                        })
-                    } else {
-                        None
-                    }
-                } else {
-                    None
-                }
+                let r_id = m.sender_recipient_id?;
+                let recipient = recipients.get(&r_id)?;
+                let uuid = recipient.uuid;
+                Some(Read {
+                    sender_aci: uuid.map(|u| u.to_string()),
+                    sender_aci_binary: uuid.map(|u| u.as_bytes().to_vec()),
+                    timestamp: Some(m.server_timestamp.and_utc().timestamp_millis() as u64),
+                })
             })
             .collect();
         let sync = SyncMessage {
@@ -882,13 +890,23 @@ impl ClientActor {
         };
         ctx.notify(DeliverSyncMessage(sync));
 
+        // Always send the receipts to the *sender*, not to the group.
         if read_receipts_enabled {
-            for (session_id, session) in sessions {
-                let timestamp: Vec<u64> = messages
-                    .iter()
-                    .filter(|m| m.session_id == session_id)
-                    .map(|m| m.server_timestamp.and_utc().timestamp_millis() as u64)
-                    .collect();
+            let mut by_sender: HashMap<i32, Vec<u64>> = HashMap::new();
+            for m in messages.iter() {
+                if let Some(r_id) = m.sender_recipient_id {
+                    by_sender
+                        .entry(r_id)
+                        .or_default()
+                        .push(m.server_timestamp.and_utc().timestamp_millis() as u64);
+                }
+            }
+
+            for (r_id, timestamp) in by_sender {
+                let recipient = match recipients.get(&r_id) {
+                    Some(r) => r,
+                    None => continue,
+                };
 
                 let content = ReceiptMessage {
                     r#type: Some(ReceiptType::Read as _),
@@ -898,7 +916,11 @@ impl ClientActor {
                 ctx.notify(DeliverMessage {
                     content,
                     timestamp: Utc::now().timestamp_millis() as u64,
-                    destination: session.r#type.into(),
+                    destination: DeliveryRecipient::ServiceId(
+                        recipient
+                            .to_service_address()
+                            .expect("recipient service address in receipt DeliverMessage"),
+                    ),
                     online: false,
                     for_story: false,
                 });
@@ -2141,7 +2163,7 @@ impl Handler<SendMessage> for ClientActor {
         let _span = tracing::info_span!("ClientActor::SendMessage", message_id = mid).entered();
         let sender = self.message_sender();
         let storage = self.storage.as_mut().unwrap().clone();
-        let msg = storage.fetch_augmented_message(mid).unwrap();
+        let msg = storage.fetch_augmented_message(mid, None).unwrap();
         let session = storage.fetch_session_by_id(msg.session_id).unwrap();
         let session_id = session.id;
 
@@ -2178,7 +2200,7 @@ impl Handler<SendMessage> for ClientActor {
 
                 let quote = msg
                     .quote_id
-                    .and_then(|quote_id| storage.fetch_augmented_message(quote_id))
+                    .and_then(|quote_id| storage.fetch_augmented_message(quote_id, Some(session_id)))
                     .map(|quoted_message| {
                         if !quoted_message.attachments > 0 {
                             tracing::warn!("Quoting attachments is incomplete.  Here be dragons.");
@@ -2921,10 +2943,11 @@ impl<T: Into<ContentBody>> Handler<DeliverMessage<T>> for ClientActor {
                     for ((member, _, needs_pni_signature), result) in
                         members.iter().zip(results.iter())
                     {
-                        if *needs_pni_signature && result.is_ok() {
-                            if let Some(recipient) = storage.fetch_recipient(member) {
-                                storage.mark_recipient_needs_pni_signature(&recipient, false);
-                            }
+                        if *needs_pni_signature
+                            && result.is_ok()
+                            && let Some(recipient) = storage.fetch_recipient(member)
+                        {
+                            storage.mark_recipient_needs_pni_signature(&recipient, false);
                         }
                     }
 
@@ -4227,12 +4250,12 @@ impl Handler<ProofResponse> for ClientActor {
             ProfileKey::create(key)
         });
 
-        let cred = self.credentials.clone().unwrap();
-        let mut service = self.authenticated_service_with_credentials(cred.clone());
+        let cred = self.credentials.clone();
+        let mut service = self.authenticated_service();
 
         let proc = async move {
             let i_ws: SignalWebSocket<Identified> = service
-                .ws("/v1/websocket/", "/v1/keepalive", &[], Some(cred))
+                .ws("/v1/websocket/", "/v1/keepalive", &[], cred)
                 .await?;
             let mut am = AccountManager::new(service, i_ws, profile_key);
             am.submit_recaptcha_challenge(&proof.token, &proof.response)
