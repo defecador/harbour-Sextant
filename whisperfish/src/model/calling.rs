@@ -9,6 +9,19 @@ use ringrtc::{
     native::CallState,
 };
 
+/// Call progress as QML sees it, exposed as `calls.callStatus`.
+///
+/// Kept as plain integers rather than a registered enum because `Calls` is
+/// handed to QML as a context property, which has no type to attach an enum to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CallStatus {
+    Idle = 0,
+    Ringing = 1,
+    Connecting = 2,
+    Connected = 3,
+    Ended = 4,
+}
+
 #[derive(QObject)]
 pub struct Calls {
     base: qt_base_class!(trait QObject),
@@ -26,7 +39,16 @@ pub struct Calls {
     // Recipient id that's currently calling
     ringing_recipient_id: qt_property!(i32; NOTIFY ringing_changed ALIAS ringingRecipientId),
 
+    /// How far along the call is, for the UI to render.
+    ///
+    /// Matches [`CallStatus`]: 0 idle, 1 ringing, 2 connecting, 3 connected,
+    /// 4 ended. Without this the ringing dialog has no way to tell a call that
+    /// is still ringing from one that has been answered, and would keep playing
+    /// the ringtone through the conversation.
+    call_status: qt_property!(i32; NOTIFY call_status_changed ALIAS callStatus),
+
     ringing_changed: qt_signal!(),
+    call_status_changed: qt_signal!(),
     hungup: qt_signal!(),
 
     answer: qt_method!(fn(&self)),
@@ -44,8 +66,10 @@ impl Calls {
             call_id: None,
             ringing_recipient_id: -1,
             direction: -1,
+            call_status: CallStatus::Idle as i32,
 
             ringing_changed: Default::default(),
+            call_status_changed: Default::default(),
             hungup: Default::default(),
             answer: Default::default(),
             hangup: Default::default(),
@@ -72,6 +96,7 @@ impl Calls {
                     CallMediaType::Video => 1,
                 };
                 self.direction = 1;
+                self.set_status(CallStatus::Ringing);
                 self.ringing_changed();
             }
             CallState::Outgoing(outgoing) => {
@@ -82,6 +107,7 @@ impl Calls {
                     CallMediaType::Video => 1,
                 };
                 self.direction = 0;
+                self.set_status(CallStatus::Ringing);
                 self.ringing_changed();
             }
             CallState::Ended(reason) => {
@@ -112,14 +138,25 @@ impl Calls {
                 self.ringing_recipient_id = -1;
                 self.call_id = None;
                 self.direction = -1;
+                self.set_status(CallStatus::Ended);
 
                 self.ringing_changed();
                 self.hungup();
             }
-            CallState::Ringing
-            | CallState::Connected
-            | CallState::Connecting
-            | CallState::Concluded => tracing::error!("unimplemented call state"),
+            // Progress updates for a call that is already on screen. They carry
+            // no new peer or media information, so only the status moves — the
+            // dialog uses it to stop the ringtone once the call is answered.
+            CallState::Ringing => self.set_status(CallStatus::Ringing),
+            CallState::Connecting => self.set_status(CallStatus::Connecting),
+            CallState::Connected => self.set_status(CallStatus::Connected),
+            CallState::Concluded => self.set_status(CallStatus::Ended),
+        }
+    }
+
+    fn set_status(&mut self, status: CallStatus) {
+        if self.call_status != status as i32 {
+            self.call_status = status as i32;
+            self.call_status_changed();
         }
     }
 

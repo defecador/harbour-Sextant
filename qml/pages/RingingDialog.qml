@@ -20,12 +20,34 @@ Dialog {
         }
     }
 
+    // Mirrors CallStatus in src/model/calling.rs
+    readonly property int statusIdle: 0
+    readonly property int statusRinging: 1
+    readonly property int statusConnecting: 2
+    readonly property int statusConnected: 3
+    readonly property int statusEnded: 4
+
+    readonly property bool incoming: calls.direction === 1
+    readonly property bool answered: calls.callStatus >= statusConnecting
+
     Connections {
         target: calls
         onHungup: {
             ringtone.stop()
             mce.setCallState(mce.callStateNone)
             pageStack.pop()
+        }
+        onCallStatusChanged: {
+            // Once the call is answered the ringtone has to stop, or it keeps
+            // playing straight through the conversation.
+            if (answered) {
+                ringtone.stop()
+            }
+            if (calls.callStatus === statusConnected) {
+                // Tells mce a call is in progress, so the proximity sensor
+                // blanks the screen instead of the display timing out.
+                mce.setCallState(mce.callStateActive)
+            }
         }
     }
 
@@ -42,8 +64,13 @@ Dialog {
     }
 
     Component.onCompleted: {
-        ringtone.play()
-        mce.setCallState(mce.callStateRinging)
+        // Only an incoming call rings on this device. The far end supplies the
+        // ringback for an outgoing one, and ringing our own earpiece while
+        // placing a call would be wrong.
+        if (incoming) {
+            ringtone.play()
+            mce.setCallState(mce.callStateRinging)
+        }
     }
 
     onAccepted: {
@@ -90,13 +117,30 @@ Dialog {
         }
 
         Label {
-            text: calls.callType == 0
+            text: {
+                if (calls.callStatus === statusConnected) {
+                    //: Shown on the call dialog once the call is answered and media flows
+                    //% "Connected"
+                    return qsTrId("whisperfish-call-connected")
+                }
+                if (calls.callStatus === statusConnecting) {
+                    //: Shown on the call dialog while the media connection is being set up
+                    //% "Connecting…"
+                    return qsTrId("whisperfish-call-connecting")
+                }
+                if (!incoming) {
+                    //: Shown on the call dialog while an outgoing call is ringing
+                    //% "Calling…"
+                    return qsTrId("whisperfish-call-outgoing")
+                }
+                return calls.callType == 0
                    //: Title of the dialog shown when a voice call is incoming
                    //% "Incoming voice call"
                    ? qsTrId("whisperfish-incoming-voice-call-title")
                    //: Title of the dialog shown when a video call is incoming
                    //% "Incoming video call"
                    : qsTrId("whisperfish-incoming-video-call-title")
+            }
             //font.bold: true
             font.pointSize: Theme.fontSizeExtraLarge
             horizontalAlignment: Text.AlignHCenter
@@ -108,7 +152,9 @@ Dialog {
             width: parent.width - 2 * Theme.horizontalPageMargin
             columnSpacing: Theme.paddingLarge
             visible: opacity > 0.0
-            opacity: calls.direction == 1 ? 1.0 : 0.0
+            // Answer/Decline only make sense while an incoming call is still
+            // ringing; once it is answered the hang-up layout takes over.
+            opacity: incoming && !answered ? 1.0 : 0.0
             Behavior on opacity { FadeAnimation {} }
 
             Button {
@@ -138,7 +184,9 @@ Dialog {
             width: parent.width - 2 * Theme.horizontalPageMargin
             columnSpacing: Theme.paddingLarge
             visible: opacity > 0.0
-            opacity: calls.direction == 0 ? 1.0 : 0.0
+            // Outgoing calls can always be cancelled; incoming ones gain a
+            // hang-up button once they have been answered.
+            opacity: !incoming || answered ? 1.0 : 0.0
             Behavior on opacity { FadeAnimation {} }
 
             Button {

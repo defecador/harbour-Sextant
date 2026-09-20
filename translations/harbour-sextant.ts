@@ -2923,6 +2923,24 @@ Settings page share contacts</extracomment>
         <extracomment>Link Signal user to Sailfish OS contact page title</extracomment>
         <translation type="unfinished"></translation>
     </message>
+    <message id="whisperfish-call-connected">
+        <location filename="../qml/pages/RingingDialog.qml" line="123"/>
+        <source>Connected</source>
+        <extracomment>Shown on the call dialog once the call is answered and media flows</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="whisperfish-call-connecting">
+        <location filename="../qml/pages/RingingDialog.qml" line="128"/>
+        <source>Connecting…</source>
+        <extracomment>Shown on the call dialog while the media connection is being set up</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="whisperfish-call-outgoing">
+        <location filename="../qml/pages/RingingDialog.qml" line="133"/>
+        <source>Calling…</source>
+        <extracomment>Shown on the call dialog while an outgoing call is ringing</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
     <message id="whisperfish-incoming-voice-call-title">
         <location filename="../qml/pages/RingingDialog.qml" line="96"/>
         <source>Incoming voice call</source>
