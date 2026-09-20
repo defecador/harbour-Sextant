@@ -14,6 +14,6 @@ BackupPathList=.config/io.github.defecador/harbour-sextant/:.local/share/io.gith
 #BackupConfigList=/apps/harbour-sextant/
 
 [X-Sailjail]
-Permissions=Internet;Pictures;MediaIndexing;Contacts;Downloads;UserDirs;WebView;Camera;RemovableMedia
+Permissions=Internet;Pictures;MediaIndexing;Contacts;Downloads;UserDirs;WebView;Camera;Microphone;RemovableMedia
 OrganizationName=io.github.defecador
 ApplicationName=harbour-sextant
