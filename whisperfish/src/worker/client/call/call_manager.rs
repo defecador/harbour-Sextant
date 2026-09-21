@@ -62,7 +62,7 @@ impl SignalingSender for WhisperfishSignalingSender {
                 use libsignal_service::proto::call_message::Offer;
                 use libsignal_service::proto::call_message::offer::Type as OfferType;
 
-                tracing::debug!("sending offer");
+                tracing::info!("sending offer");
 
                 let offer = Offer {
                     id: Some(call_id.into()),
@@ -83,7 +83,7 @@ impl SignalingSender for WhisperfishSignalingSender {
             ringrtc::core::signaling::Message::Answer(answer) => {
                 use libsignal_service::proto::call_message::Answer;
 
-                tracing::debug!("sending answer");
+                tracing::info!("sending answer");
 
                 let answer = Answer {
                     id: Some(call_id.into()),
@@ -97,7 +97,7 @@ impl SignalingSender for WhisperfishSignalingSender {
             ringrtc::core::signaling::Message::Ice(ice) => {
                 use libsignal_service::proto::call_message::IceUpdate;
 
-                tracing::debug!("sending ICE");
+                tracing::info!("sending ICE");
 
                 let ice_update: Vec<_> = ice
                     .candidates
@@ -117,7 +117,7 @@ impl SignalingSender for WhisperfishSignalingSender {
                 use libsignal_service::proto::call_message::hangup::Type as ProtoHangupType;
                 use ringrtc::core::signaling::HangupType;
 
-                tracing::debug!("sending hangup");
+                tracing::info!("sending hangup");
 
                 let (ty, device_id) = hangup.to_type_and_device_id();
                 let hangup = Hangup {
@@ -142,7 +142,7 @@ impl SignalingSender for WhisperfishSignalingSender {
             ringrtc::core::signaling::Message::Busy => {
                 use libsignal_service::proto::call_message::Busy;
 
-                tracing::debug!("sending busy");
+                tracing::info!("sending busy");
 
                 let busy = Busy {
                     id: Some(call_id.into()),
@@ -159,6 +159,7 @@ impl SignalingSender for WhisperfishSignalingSender {
             recipient_id: recipient_id.parse().expect("recipient id is an u32"),
             content: message,
             urgent: false, // TODO: urgency is a param
+            call_id,
         });
 
         Ok(())

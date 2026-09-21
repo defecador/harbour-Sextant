@@ -556,18 +556,29 @@ ApplicationWindow
         }
     }
 
+    // Calls is a global, injected by the client actor.
+    //
+    // Deliberately a bound property rather than Connections.onRingingChanged:
+    // qmetaobject names signals after the Rust field verbatim, so the notify
+    // signal is `ringing_changed`, and `onRingingChanged` silently matches
+    // nothing ("Cannot assign to non-existent property"). That is why this
+    // dialog never appeared, for incoming calls either. A binding uses the
+    // notify signal whatever it happens to be called, and QML generates
+    // onRingingRecipientIdChanged for us.
+    property int ringingRecipientId: calls.ringingRecipientId
+
+    onRingingRecipientIdChanged: {
+        if (ringingRecipientId != -1 && SettingsBridge.debug_mode) {
+            pageStack.push(
+                Qt.resolvedUrl("pages/RingingDialog.qml"), { }
+            )
+        }
+    }
+
     Connections {
-        // Calls is a global, injected by the client actor.
         target: calls
 
-        onRingingChanged: {
-            if (calls.ringingRecipientId != -1 && SettingsBridge.debug_mode) {
-                pageStack.push(
-                    Qt.resolvedUrl("pages/RingingDialog.qml"), { }
-                )
-            }
-        }
-
+        // Single-word signal names still work with Connections.
         onHungup: {
             console.log("Hung up notification")
         }

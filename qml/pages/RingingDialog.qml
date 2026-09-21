@@ -28,26 +28,36 @@ Dialog {
     readonly property int statusEnded: 4
 
     readonly property bool incoming: calls.direction === 1
+
+    // Bindings, not Connections: `calls` notifies through snake_case signals
+    // (`call_status_changed`), which Connections cannot address. Binding local
+    // properties works regardless, and QML generates the change handlers.
     readonly property bool answered: calls.callStatus >= statusConnecting
+    readonly property bool connected: calls.callStatus === statusConnected
+
+    onAnsweredChanged: {
+        // Once the call is answered the ringtone has to stop, or it keeps
+        // playing straight through the conversation.
+        if (answered) {
+            ringtone.stop()
+        }
+    }
+
+    onConnectedChanged: {
+        if (connected) {
+            // Tells mce a call is in progress, so the proximity sensor blanks
+            // the screen instead of the display timing out.
+            mce.setCallState(mce.callStateActive)
+        }
+    }
 
     Connections {
         target: calls
+        // Single-word signal names still work with Connections.
         onHungup: {
             ringtone.stop()
             mce.setCallState(mce.callStateNone)
             pageStack.pop()
-        }
-        onCallStatusChanged: {
-            // Once the call is answered the ringtone has to stop, or it keeps
-            // playing straight through the conversation.
-            if (answered) {
-                ringtone.stop()
-            }
-            if (calls.callStatus === statusConnected) {
-                // Tells mce a call is in progress, so the proximity sensor
-                // blanks the screen instead of the display timing out.
-                mce.setCallState(mce.callStateActive)
-            }
         }
     }
 

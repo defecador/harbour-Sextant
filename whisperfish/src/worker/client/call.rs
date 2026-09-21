@@ -772,6 +772,50 @@ struct SendCallMessage {
     content: CallMessage,
     recipient_id: i32,
     urgent: bool,
+    /// The call this message belongs to, so delivery can be reported back to
+    /// RingRTC. See [`SignalingMessageSent`].
+    call_id: CallId,
+}
+
+/// Reports the outcome of one signaling message back to RingRTC.
+///
+/// RingRTC sends signaling one message at a time: it marks its queue
+/// `messages_in_flight` and will not send the next message until the app
+/// confirms the previous one. Miss this and the offer goes out — the far end
+/// even rings — but every ICE candidate after it is stuck in the queue, so the
+/// media path is never negotiated and the call dies with `EndReason::Timeout`.
+///
+/// The alternative is `should_assume_messages_sent = true`, which skips the
+/// handshake entirely. Reporting for real is better: it lets RingRTC react to
+/// a signaling message that genuinely failed to send.
+#[derive(actix::Message)]
+#[rtype(result = "()")]
+struct SignalingMessageSent {
+    call_id: CallId,
+    delivered: bool,
+}
+
+impl Handler<SignalingMessageSent> for super::ClientActor {
+    type Result = ();
+
+    #[tracing::instrument(skip(self, _ctx))]
+    fn handle(
+        &mut self,
+        SignalingMessageSent { call_id, delivered }: SignalingMessageSent,
+        _ctx: &mut Self::Context,
+    ) -> Self::Result {
+        let manager = &mut self.call_state().manager;
+        let result = if delivered {
+            manager.message_sent(call_id)
+        } else {
+            tracing::warn!("a call signaling message failed to send");
+            manager.message_send_failure(call_id)
+        };
+        if let Err(e) = result {
+            // Usually just means the call already ended.
+            tracing::warn!("could not report signaling delivery to RingRTC: {e}");
+        }
+    }
 }
 
 impl Handler<SendCallMessage> for super::ClientActor {
@@ -784,6 +828,7 @@ impl Handler<SendCallMessage> for super::ClientActor {
             recipient_id,
             content,
             urgent,
+            call_id,
         }: SendCallMessage,
         ctx: &mut Self::Context,
     ) -> Self::Result {
@@ -800,14 +845,25 @@ impl Handler<SendCallMessage> for super::ClientActor {
 
         let addr = ctx.address();
         Box::pin(async move {
-            addr.send(super::DeliverMessage {
-                content,
-                online: false,
-                timestamp: now.timestamp_millis() as u64,
-                destination: session.r#type.into(),
-                for_story: false,
-            })
-            .await?
+            let sent = addr
+                .send(super::DeliverMessage {
+                    content,
+                    online: false,
+                    timestamp: now.timestamp_millis() as u64,
+                    destination: session.r#type.into(),
+                    for_story: false,
+                })
+                .await;
+
+            // Report unconditionally, including on a mailbox error: RingRTC
+            // holds every later signaling message for this call until it hears
+            // about this one, so staying silent stalls the call outright.
+            addr.do_send(SignalingMessageSent {
+                call_id,
+                delivered: matches!(&sent, Ok(Ok(_))),
+            });
+
+            sent?
         })
     }
 }
