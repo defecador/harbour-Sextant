@@ -66,8 +66,15 @@ impl WhisperfishCallManager {
         hide_ip: bool,
     ) -> anyhow::Result<()> {
         let context = call_manager::new_call_context(&self.factory, ice_servers, hide_ip)?;
-        self.manager
-            .proceed(call_id, context, CallConfig::default(), None)?;
+        // The last argument is the audio level reporting interval. Passing
+        // None (as this did) disables `handle_audio_levels` entirely, which
+        // leaves no way to tell a silent call apart from a dead microphone.
+        self.manager.proceed(
+            call_id,
+            context,
+            CallConfig::default(),
+            Some(std::time::Duration::from_secs(1)),
+        )?;
         Ok(())
     }
 }
@@ -559,7 +566,7 @@ impl Handler<CallState> for super::ClientActor {
             | ringrtc::native::CallState::Concluded => {
                 // Progress notifications; RingRTC drives the media itself, so
                 // there is nothing for the store to do here.
-                tracing::info!(?state, "call state");
+                tracing::info!("call state: {state:?}");
             }
         }
 

@@ -45,9 +45,13 @@ Dialog {
 
     onConnectedChanged: {
         if (connected) {
-            // Tells mce a call is in progress, so the proximity sensor blanks
-            // the screen instead of the display timing out.
-            mce.setCallState(mce.callStateActive)
+            // Deliberately NOT mce.callStateActive. Upstream had that line
+            // commented out in favour of callStateNone, and setting it appears
+            // to make the system audio policy treat this as a cellular call
+            // and tear the app's streams down: on the first working test the
+            // capture device closed one second after the call connected.
+            // Losing proximity blanking is the lesser problem.
+            mce.setCallState(mce.callStateNone)
         }
     }
 
