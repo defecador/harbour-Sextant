@@ -260,12 +260,9 @@ impl CallStateHandler for WhisperfishStateHandler {
         captured_level: ringrtc::webrtc::peer_connection::AudioLevel,
         received_level: ringrtc::webrtc::peer_connection::AudioLevel,
     ) -> ringrtc::common::Result<()> {
-        // The only direct evidence of whether the microphone is actually
-        // capturing and whether any remote audio is arriving: `captured` moves
-        // when you speak into this device, `received` when the far end does.
-        // Interpolated rather than passed as tracing fields because structured
-        // fields do not show up in plain `journalctl` output.
-        tracing::info!("audio levels: captured={captured_level} received={received_level}");
+        // Never actually reached: enabling the reporting interval that would
+        // drive this crashes WebRTC. See the note on `proceed` in call.rs.
+        tracing::debug!("audio levels: captured={captured_level} received={received_level}");
         Ok(())
     }
 

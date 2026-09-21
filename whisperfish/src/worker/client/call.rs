@@ -66,15 +66,16 @@ impl WhisperfishCallManager {
         hide_ip: bool,
     ) -> anyhow::Result<()> {
         let context = call_manager::new_call_context(&self.factory, ice_servers, hide_ip)?;
-        // The last argument is the audio level reporting interval. Passing
-        // None (as this did) disables `handle_audio_levels` entirely, which
-        // leaves no way to tell a silent call apart from a dead microphone.
-        self.manager.proceed(
-            call_id,
-            context,
-            CallConfig::default(),
-            Some(std::time::Duration::from_secs(1)),
-        )?;
+        // The last argument is the audio level reporting interval, and it must
+        // stay None. Asking for levels makes RingRTC call
+        // PeerConnection::get_audio_levels() on its tick, which crashes this
+        // build of WebRTC outright: the process dies the instant the call
+        // reaches Connected, with no Rust panic and no backtrace, because the
+        // fault is on the C++ side of the FFI. Tried it as a diagnostic for a
+        // silent call and it cost a debugging round; don't repeat it without
+        // first checking that libwebrtc.a actually implements that call.
+        self.manager
+            .proceed(call_id, context, CallConfig::default(), None)?;
         Ok(())
     }
 }
