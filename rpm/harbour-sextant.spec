@@ -66,6 +66,11 @@ Requires:   gstreamer1.0
 # For avmux_mp4 and avmux_aac
 Requires:   gstreamer1.0-libav
 BuildRequires:   gstreamer1.0-devel
+# opusic-sys links dynamically against this instead of statically bundling
+# its own build, to avoid a second copy of Opus colliding with RingRTC's
+# vendored one inside libwebrtc.a. See
+# patches/symphonia-adapter-libopus/WHY-PATCHED.md.
+BuildRequires:   pkgconfig(opus)
 %endif
 
 # For the captcha QML application

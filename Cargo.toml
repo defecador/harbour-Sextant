@@ -14,6 +14,12 @@ license = "AGPL-3.0-only"
 edition = "2024"
 
 [patch.crates-io]
+# Two independently-built, statically-linked copies of Opus (this one, and
+# RingRTC's own vendored copy inside libwebrtc.a) collide at link time and
+# segfault the first frame the call audio encoder tries to process. See
+# patches/symphonia-adapter-libopus/WHY-PATCHED.md for the full story.
+symphonia-adapter-libopus = { path = "patches/symphonia-adapter-libopus" }
+
 # Required for libsignal's lizard2 patches to c25519
 qttypes = { git = 'https://github.com/woboq/qmetaobject-rs' }
 qmetaobject = { git = 'https://github.com/woboq/qmetaobject-rs' }
