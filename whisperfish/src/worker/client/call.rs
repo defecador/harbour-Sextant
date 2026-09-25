@@ -11,7 +11,7 @@ use libsignal_service::{
         CallMessage,
         call_message::{Answer, Busy, Hangup, IceUpdate, Offer, offer},
     },
-    protocol::DeviceId,
+    protocol::{DeviceId, ServiceIdKind},
     push_service::{DEFAULT_DEVICE_ID, HttpAuthOverride, PushService},
 };
 use ringrtc::{
@@ -263,9 +263,21 @@ impl super::ClientActor {
             .expect("valid protocol address");
         let self_device_id = self.config.get_device_id();
         let sender_device_id = metadata.sender_device;
-        let destination_identity = metadata.destination.kind();
-
-        let protocol_storage = storage.aci_or_pni(destination_identity);
+        // Calling is ACI-only in real Signal clients: it requires an already
+        // established (ACI) conversation, so there's no such thing as a call
+        // over a PNI-only, not-yet-accepted contact. Using whichever service
+        // ID the envelope happened to be addressed to (metadata.destination)
+        // would make us derive the Signal Calling SRTP key from our PNI
+        // identity keypair whenever it's PNI-addressed, while the real peer
+        // unconditionally uses our ACI identity on their end -- each side's
+        // own handshake "succeeds," but the derived keys never match
+        // (libsrtp err=7, "Failed to unprotect SRTP/SRTCP packet").
+        if metadata.destination.kind() != ServiceIdKind::Aci {
+            // ServiceIdKind doesn't derive Debug; only Aci/Pni exist, so
+            // failing the check above already tells us which one this is.
+            tracing::warn!("call offer envelope was PNI-addressed; using ACI identity anyway");
+        }
+        let protocol_storage = storage.aci_or_pni(ServiceIdKind::Aci);
 
         let receive_offer = async move {
             use libsignal_service::protocol::IdentityKeyStore;
@@ -330,11 +342,15 @@ impl super::ClientActor {
             .to_protocol_address(*DEFAULT_DEVICE_ID)
             .expect("valid protocol address");
 
+        // See the matching comment in handle_call_offer: calling is ACI-only.
+        if metadata.destination.kind() != ServiceIdKind::Aci {
+            tracing::warn!("call answer envelope was PNI-addressed; using ACI identity anyway");
+        }
         let protocol_storage = self
             .storage
             .as_ref()
             .expect("storage initialized")
-            .aci_or_pni(metadata.destination.kind());
+            .aci_or_pni(ServiceIdKind::Aci);
         let sender_device_id = metadata.sender_device;
 
         let handle_answer = async move {
