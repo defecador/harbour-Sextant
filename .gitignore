@@ -30,6 +30,7 @@ translations/*.qm
 libsignal-build/
 
 ringrtc/
+boringssl/
 
 # cargo
 /target
