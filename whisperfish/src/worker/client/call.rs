@@ -42,6 +42,8 @@ pub(super) struct WhisperfishCallManager {
 
 impl WhisperfishCallManager {
     pub fn new(client: actix::Addr<super::ClientActor>) -> Self {
+        init_webrtc_logging();
+
         let parts = call_manager::new_native_platform(client).unwrap();
         let client = DelegatingClient::new(call_manager::WhisperfishRingRtcHttpClient::default());
         Self {
@@ -78,6 +80,29 @@ impl WhisperfishCallManager {
             .proceed(call_id, context, CallConfig::default(), None)?;
         Ok(())
     }
+}
+
+/// Surfaces RingRTC/WebRTC's own internal logging (ICE candidate pairs, DTLS
+/// handshake progress, RTP/RTCP stats) through the same tracing output
+/// everything else uses.
+///
+/// Without this, we only ever see the four or five high-level events
+/// `whisperfish::worker::client::call` itself logs (Ringing/Connected/...).
+/// That was enough to find the two bugs that kept calls from connecting at
+/// all (a missing `proceed()`, then a missing `message_sent()`), but it is
+/// blind to anything that goes wrong *inside* WebRTC's own ICE/DTLS/RTP
+/// machinery -- exactly the layer that matters once a call reaches
+/// `Connected` on our side but the remote party never sees it connect.
+///
+/// RingRTC's bridge speaks the plain `log` facade, not `tracing`, so this
+/// also needs `tracing_log::LogTracer` to forward `log` records into the
+/// same subscriber. Idempotent: `WhisperfishCallManager::new()` should only
+/// ever run once, but nothing here would go wrong if it somehow ran twice.
+fn init_webrtc_logging() {
+    if let Err(e) = tracing_log::LogTracer::init() {
+        tracing::debug!("webrtc log bridge already installed: {e}");
+    }
+    ringrtc::webrtc::logging::set_logger(log::LevelFilter::Debug);
 }
 
 impl super::ClientActor {
