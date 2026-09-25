@@ -306,8 +306,11 @@ FEATURES="$FEATURES,diesel-instrumentation"
 
 %if %{with calling}
 FEATURES="$FEATURES,calling"
-# ringrtc requires an output directory for the WebRTC artifacts
-export OUTPUT_DIR=`realpath .`/ringrtc/322/${SB2_RUST_TARGET_TRIPLE}
+# ringrtc requires an output directory for the WebRTC artifacts.
+# Sailfish ships OpenSSL 1.1.1, not 3.2.2 -- use the matching prebuilt
+# webrtc (see whisperfish/build.rs) so its compiled-in SSL API expectations
+# match what it actually links against at runtime.
+export OUTPUT_DIR=`realpath .`/ringrtc/111/${SB2_RUST_TARGET_TRIPLE}
 %endif
 
 # We could use the %%(version) and %%(release), but SFDK will include a datetime stamp,

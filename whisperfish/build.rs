@@ -74,7 +74,10 @@ fn configure_webrtc() -> anyhow::Result<()> {
         std::env::var("OUTPUT_DIR").unwrap_or_else(|_| {
             let manifest = std::env::var("CARGO_MANIFEST_DIR").unwrap();
             let target = std::env::var("TARGET").unwrap();
-            format!("{manifest}/../ringrtc/322/{target}")
+            // Sailfish ships OpenSSL 1.1.1, not 3.2.2 (see the ABI note above) --
+            // use the matching prebuilt webrtc so its compiled-in SSL API
+            // expectations match what it actually links against at runtime.
+            format!("{manifest}/../ringrtc/111/{target}")
         })
     );
     let target_path = std::path::Path::new(&target_path);
