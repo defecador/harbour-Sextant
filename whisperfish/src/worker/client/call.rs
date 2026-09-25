@@ -282,20 +282,33 @@ impl super::ClientActor {
         let receive_offer = async move {
             use libsignal_service::protocol::IdentityKeyStore;
 
-            let receiver_identity_key = protocol_storage
+            let receiver_identity_key: Vec<u8> = protocol_storage
                 .get_identity_key_pair()
                 .await
                 .expect("identity stored")
                 .public_key()
                 .serialize()
                 .into();
-            let sender_identity_key = protocol_storage
+            let sender_identity_key: Vec<u8> = protocol_storage
                 .get_identity(&protocol_address)
                 .await
                 .expect("protocol store")
                 .expect("identity exists for remote peer")
                 .serialize()
                 .into();
+            // Temporary diagnostic: RingRTC's Signal Calling SRTP key is an
+            // HKDF over these bytes plus an X25519 ECDH shared secret. Identity
+            // keys are public, so logging them in full is not a secrecy
+            // concern -- this is here to catch a length/format bug (a
+            // correctly serialized IdentityKey is 33 bytes: a 1-byte DJB type
+            // prefix + the 32-byte Curve25519 public key).
+            tracing::warn!(
+                receiver_identity_key = %hex::encode(&receiver_identity_key),
+                receiver_identity_key_len = receiver_identity_key.len(),
+                sender_identity_key = %hex::encode(&sender_identity_key),
+                sender_identity_key_len = sender_identity_key.len(),
+                "DIAGNOSTIC: identity keys for offer SRTP key derivation",
+            );
 
             let received_offer = ReceivedOffer {
                 offer,
@@ -356,20 +369,28 @@ impl super::ClientActor {
         let handle_answer = async move {
             use libsignal_service::protocol::IdentityKeyStore;
 
-            let receiver_identity_key = protocol_storage
+            let receiver_identity_key: Vec<u8> = protocol_storage
                 .get_identity_key_pair()
                 .await
                 .expect("identity stored")
                 .public_key()
                 .serialize()
                 .into();
-            let sender_identity_key = protocol_storage
+            let sender_identity_key: Vec<u8> = protocol_storage
                 .get_identity(&protocol_address)
                 .await
                 .expect("protocol store")
                 .expect("identity exists for remote peer")
                 .serialize()
                 .into();
+            // See the matching diagnostic in handle_call_offer.
+            tracing::warn!(
+                receiver_identity_key = %hex::encode(&receiver_identity_key),
+                receiver_identity_key_len = receiver_identity_key.len(),
+                sender_identity_key = %hex::encode(&sender_identity_key),
+                sender_identity_key_len = sender_identity_key.len(),
+                "DIAGNOSTIC: identity keys for answer SRTP key derivation",
+            );
 
             let answer = ReceivedAnswer {
                 answer: ringrtc::core::signaling::Answer::new(opaque).expect("parsed answer"),
