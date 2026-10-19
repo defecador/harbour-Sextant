@@ -315,10 +315,13 @@ export OUTPUT_DIR=`realpath .`/ringrtc/322/${SB2_RUST_TARGET_TRIPLE}
 # the prebuilt from build-boringssl.sh instead. Its headers must match, since
 # boring-sys generates its bindings from them.
 export BORING_BSSL_PATH=`realpath .`/boringssl/${SB2_RUST_TARGET_TRIPLE}
-# ...and bindgen runs as a (32-bit) build tool, so under sb2 it needs the
-# tooling's libclang; the one at /usr/lib64 is the target's and can't be
-# loaded ("invalid ELF class").
-export LIBCLANG_PATH=/usr/lib
+# ...and bindgen runs as a (32-bit) build tool under sb2, so it needs the
+# tooling's libclang. The target's (at /usr/lib64) is the wrong architecture
+# ("invalid ELF class"), and the tooling's own directory can't be searched from
+# inside sb2 (stat works, but listing it silently comes back empty). So the
+# build environment copies the tooling's libclang, plus the clang headers that
+# live next to it, to a plain directory and passes it in as `libclang_path`.
+%{?libclang_path:export LIBCLANG_PATH=%{libclang_path}}
 # Both boring-sys and ringrtc's `system_ssl` link `ssl`/`crypto` by name and
 # let the linker's search resolve them -- which, on this project, can
 # silently find the vendored OpenSSL built for SQLCipher (see
