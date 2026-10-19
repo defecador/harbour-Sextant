@@ -116,11 +116,13 @@ configure_and_build() {
   # assembly. A call's crypto workload doesn't need it, and it sidesteps a
   # class of cross-arch assembly-correctness risk for a one-off build. It also
   # means there are no assembly symbols to prefix.
+  # PIC: the archives end up inside a position-independent executable.
   cmake -GNinja \
     -DCMAKE_TOOLCHAIN_FILE="$WORK/toolchain.cmake" \
     -DCMAKE_BUILD_TYPE=Release \
     -DOPENSSL_NO_ASM=1 \
     -DBUILD_TESTING=0 \
+    -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
     "$@" \
     "$SRC"
   ninja crypto ssl
