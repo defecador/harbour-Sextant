@@ -321,7 +321,8 @@ export BORING_BSSL_PATH=`realpath .`/boringssl/${SB2_RUST_TARGET_TRIPLE}
 # inside sb2 (stat works, but listing it silently comes back empty). So the
 # build environment copies the tooling's libclang, plus the clang headers that
 # live next to it, to a plain directory and passes it in as `libclang_path`.
-%{?libclang_path:export LIBCLANG_PATH=%{libclang_path}}
+%{?libclang_path:export LIBCLANG_PATH=%{libclang_path}
+export LD_LIBRARY_PATH=%{libclang_path}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}}
 # Both boring-sys and ringrtc's `system_ssl` link `ssl`/`crypto` by name and
 # let the linker's search resolve them -- which, on this project, can
 # silently find the vendored OpenSSL built for SQLCipher (see
