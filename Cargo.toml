@@ -28,6 +28,11 @@ qmetaobject_impl = { git = 'https://github.com/woboq/qmetaobject-rs' }
 # [patch."https://github.com/whisperfish/libsignal-service-rs"]
 # libsignal-service = { path = "../libsignal-service-rs" }
 
+# boring-sys, rebuilt against a symbol-prefixed BoringSSL so that it can share a
+# binary with OpenSSL. See patches/boring-sys/README.md.
+[patch."https://github.com/signalapp/boring"]
+boring-sys = { path = "patches/boring-sys" }
+
 [patch."https://github.com/signalapp/libsignal/"]
 # Signal's ringrtc depends on zkgroup, but they don't really bother bumping the tag.
 # https://github.com/signalapp/ringrtc/issues/55

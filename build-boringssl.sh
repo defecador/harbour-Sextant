@@ -101,32 +101,50 @@ set(CMAKE_C_FLAGS_INIT "-march=armv8-a+crypto+fp+simd+sha2")
 set(CMAKE_CXX_FLAGS_INIT "-march=armv8-a+crypto+fp+simd+sha2")
 EOF
 
-BUILD="$WORK/build"
-rm -rf "$BUILD"
-mkdir -p "$BUILD"
-cd "$BUILD"
+# BoringSSL's function names collide with OpenSSL's, which this binary also
+# links (SQLCipher's vendored OpenSSL, and ringrtc's libwebrtc, which needs
+# OpenSSL's SSL_CTX_ctrl). So BoringSSL is built twice: once as-is, to list its
+# exported symbols, and again with every one of them prefixed. patches/boring-sys
+# declares the prefixed names to Rust (see its README).
+PREFIX=sextant
 
-echo "=== cmake configure ==="
-# OPENSSL_NO_ASM: skips the perlasm-generated NEON/crypto-extension assembly.
-# A real call's crypto workload (SRTP key derivation once, then AES-CM/GCM
-# over a modest voice bitrate) doesn't need it, and it sidesteps an entire
-# class of cross-arch assembly-correctness risk for a one-off build.
-cmake -GNinja \
-  -DCMAKE_TOOLCHAIN_FILE="$WORK/toolchain.cmake" \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DOPENSSL_NO_ASM=1 \
-  -DBUILD_TESTING=0 \
-  "$SRC"
+configure_and_build() {
+  # $1: build dir, remaining args: extra cmake flags
+  local dir=$1; shift
+  rm -rf "$dir"; mkdir -p "$dir"; cd "$dir"
+  # OPENSSL_NO_ASM: skips the perlasm-generated NEON/crypto-extension
+  # assembly. A call's crypto workload doesn't need it, and it sidesteps a
+  # class of cross-arch assembly-correctness risk for a one-off build. It also
+  # means there are no assembly symbols to prefix.
+  cmake -GNinja \
+    -DCMAKE_TOOLCHAIN_FILE="$WORK/toolchain.cmake" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DOPENSSL_NO_ASM=1 \
+    -DBUILD_TESTING=0 \
+    "$@" \
+    "$SRC"
+  ninja crypto ssl
+}
 
-echo "=== ninja build (crypto + ssl only) ==="
-ninja crypto ssl
+echo "=== pass 1: plain build, to list symbols ==="
+configure_and_build "$WORK/build-plain"
+(cd "$SRC" && go run util/read_symbols.go -out "$WORK/symbols.txt" "$WORK/build-plain/libcrypto.a" "$WORK/build-plain/libssl.a")
+wc -l "$WORK/symbols.txt"
+
+echo "=== pass 2: build with prefix $PREFIX ==="
+configure_and_build "$WORK/build" -DBORINGSSL_PREFIX=$PREFIX -DBORINGSSL_PREFIX_SYMBOLS="$WORK/symbols.txt"
 
 echo "=== output ==="
-ls -la libcrypto.a libssl.a
-file libcrypto.a libssl.a 2>&1 || true
-
+cd "$WORK/build"
+ls -la libcrypto.a libssl.a symbol_prefix_include/
+# The archives get distinct names so that the linker's search by name (-l) can
+# never confuse them with OpenSSL's libcrypto.a/libssl.a.
+rm -rf /out/lib /out/include
 mkdir -p /out/lib
-cp -v libcrypto.a libssl.a /out/lib/
-rm -rf /out/include
+cp -v libcrypto.a /out/lib/lib${PREFIX}_bssl_crypto.a
+cp -v libssl.a /out/lib/lib${PREFIX}_bssl_ssl.a
 cp -r "$SRC/include" /out/include
+# base.h includes <boringssl_prefix_symbols.h> when BORINGSSL_PREFIX is set.
+cp symbol_prefix_include/boringssl_prefix_symbols*.* /out/include/
+nm /out/lib/lib${PREFIX}_bssl_ssl.a 2>/dev/null | grep -c " T ${PREFIX}_SSL_new" || true
 echo "=== finished $(date -Is) rc=0 ==="
