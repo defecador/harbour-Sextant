@@ -318,7 +318,7 @@ export BORING_BSSL_PATH=`realpath .`/boringssl/${SB2_RUST_TARGET_TRIPLE}
 # ...and bindgen runs as a (32-bit) build tool, so under sb2 it needs the
 # tooling's libclang; the one at /usr/lib64 is the target's and can't be
 # loaded ("invalid ELF class").
-export LIBCLANG_PATH=/srv/mer/toolings/SailfishOS-5.0.0.43/usr/lib
+export LIBCLANG_PATH=/usr/lib
 # Both boring-sys and ringrtc's `system_ssl` link `ssl`/`crypto` by name and
 # let the linker's search resolve them -- which, on this project, can
 # silently find the vendored OpenSSL built for SQLCipher (see
