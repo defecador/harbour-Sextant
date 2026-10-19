@@ -4,19 +4,20 @@ use crate::model::username_lookup::{UsernameLookup, UsernameLookupResult};
 use crate::model::*;
 use crate::store::Storage;
 use crate::store::observer::{Event, EventObserving, Interest};
-use crate::worker::username::ResolveUsername;
+use crate::worker::username::{ResolvePhoneNumber, ResolveUsername};
 use libsignal_protocol::ServiceId;
 use qmetaobject::prelude::*;
 use whisperfish_store::schema;
 
-/// QML-constructable object that resolves a conversation by username or
-/// `signal.me` username link, or directly by `ServiceId`.
+/// QML-constructable object that resolves a conversation by username,
+/// `signal.me` username link or phone number, or directly by `ServiceId`.
 ///
 /// Two entry points:
 /// - `serviceId` (direct): an ACI/PNI the caller already holds (e.g. a group
 ///   member). `fetch` resolves it locally immediately, no network.
-/// - `query`: a bare username (`johndoe.99`) or username link. Dispatches a
-///   [`ResolveUsername`] to the [`crate::worker::username::UsernameResolverActor`],
+/// - `query`: a bare username (`johndoe.99`), username link or phone number.
+///   Dispatches a [`ResolveUsername`] (or [`ResolvePhoneNumber`]) to the
+///   [`crate::worker::username::UsernameResolverActor`],
 ///   which resolves it over the unidentified websocket and publishes a
 ///   [`UsernameLookup`] event on the observer bus. This model observes
 ///   `Interest::on::<UsernameLookup>()` (unscoped) and filters by the submitted
@@ -112,10 +113,10 @@ impl EventObserving for CreateConversation {
             }
             self.busy = false;
             match &lookup.result {
-                UsernameLookupResult::Resolved { aci, username } => {
+                UsernameLookupResult::Resolved { service_id, name } => {
                     self.error = None;
-                    self.service_id = Some((*aci).into());
-                    self.name = Some(username.clone());
+                    self.service_id = Some(*service_id);
+                    self.name = Some(name.clone());
                     // The resolver already inserted the recipient; this local
                     // fetch finds it, fills the session, and emits.
                     self.fetch(ctx.storage());
@@ -258,6 +259,9 @@ impl CreateConversation {
             .as_pinned()
             .and_then(|app| app.borrow().username_resolver.borrow().clone());
         match resolver {
+            Some(addr) if looks_like_phone_number(&query) => {
+                addr.do_send(ResolvePhoneNumber(query))
+            }
             Some(addr) => addr.do_send(ResolveUsername(query)),
             None => {
                 tracing::error!("UsernameResolverActor not available when query set");
@@ -285,4 +289,17 @@ impl CreateConversation {
             self.fetch(ctx.storage());
         }
     }
+}
+
+/// Digits with optional separators and a leading `+`, at most 15 digits (the
+/// E.164 maximum). Never matches a username (those need a letter and a dot)
+/// or a bare username-link payload (20+ characters with no separators).
+fn looks_like_phone_number(query: &str) -> bool {
+    let query = query.trim();
+    let digits = query.strip_prefix('+').unwrap_or(query);
+    let digit_count = digits.chars().filter(char::is_ascii_digit).count();
+    (5..=15).contains(&digit_count)
+        && digits
+            .chars()
+            .all(|c| c.is_ascii_digit() || matches!(c, ' ' | '-' | '(' | ')' | '.'))
 }

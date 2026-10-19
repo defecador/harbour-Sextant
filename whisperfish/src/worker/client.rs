@@ -3053,6 +3053,21 @@ impl Handler<DeliverSyncMessage> for ClientActor {
     }
 }
 
+/// Hands out the identified websocket, waiting for it if not yet connected.
+/// Lets sibling actors (e.g. the username resolver's phone-number lookup,
+/// which needs authenticated CDSI credentials) use it without owning it.
+#[derive(Message)]
+#[rtype(result = "Result<SignalWebSocket<Identified>, ServiceError>")]
+pub struct GetIdentifiedWebsocket;
+
+impl Handler<GetIdentifiedWebsocket> for ClientActor {
+    type Result = ResponseFuture<Result<SignalWebSocket<Identified>, ServiceError>>;
+
+    fn handle(&mut self, _: GetIdentifiedWebsocket, _ctx: &mut Self::Context) -> Self::Result {
+        Box::pin(self.identified_websocket())
+    }
+}
+
 impl Handler<StorageReady> for ClientActor {
     type Result = ();
 

@@ -34,21 +34,32 @@ Page {
     function _isLink(s) {
         return typeof s === "string" && ( /signal\.me\/?#eu\//.test(s) || /^[A-Za-z0-9_-]{20,}$/.test(s) )
     }
+    // Mirrors `looks_like_phone_number` in create_conversation.rs, which
+    // decides where the query is sent; the resolver does the real validation
+    // (and fills in our own country code when there's no leading +).
+    function _isPhoneNumber(s) {
+        if (typeof s !== "string") return false
+        var t = s.trim()
+        if (t.indexOf("+") === 0) t = t.substring(1)
+        var digits = t.replace(/[^0-9]/g, "").length
+        return /^[0-9 ()\-.]+$/.test(t) && digits >= 5 && digits <= 15
+    }
     function _isValidQuery(s) {
-        return _isUsername(s) || _isLink(s)
+        return _isUsername(s) || _isLink(s) || _isPhoneNumber(s)
     }
     function _validationHint(s) {
         if (!s || s.length === 0) return ""
         if (_isUsername(s)) return ""
         if (_isLink(s)) return ""
+        if (_isPhoneNumber(s)) return ""
         if (s.indexOf("@") === 0) {
             //: Live validation hint for a leading @
             //% "Usernames don't start with @."
             return qsTrId("whisperfish-username-leading-at-hint")
         }
-        //: Live validation hint when the entered text is neither a username nor a link
-        //% "Enter a username (e.g. johndoe.99) or a signal.me link."
-        return qsTrId("whisperfish-username-format-hint")
+        //: Live validation hint when the entered text is neither a username, a link nor a phone number
+        //% "Enter a username (e.g. johndoe.99), a signal.me link or a phone number."
+        return qsTrId("whisperfish-username-or-phone-format-hint")
     }
 
     function attemptTransition() {
@@ -76,9 +87,18 @@ Page {
         var e = createConversation.error || ""
         switch (e) {
         case "whisperfish-username-not-found":
+            if (_isPhoneNumber(createConversation.query)) {
+                //: Phone number lookup completed but no account matched
+                //% "%1 is not on Signal, or doesn't let people find them by phone number."
+                return qsTrId("whisperfish-phone-number-not-found-text").arg(queryField.text)
+            }
             //: Username lookup completed but no account matched
             //% "%1 is not a Signal user. Make sure you've entered the complete username."
             return qsTrId("whisperfish-username-not-found-text").arg(queryField.text)
+        case "whisperfish-phone-number-invalid":
+            //: The entered phone number couldn't be understood
+            //% "That doesn't look like a valid phone number. Try including the country code, like +34."
+            return qsTrId("whisperfish-phone-number-invalid-text")
         case "whisperfish-username-resolver-unavailable":
             //: Username resolver actor not available (boot-window race)
             //% "Not ready yet. Please try again in a moment."
@@ -166,20 +186,20 @@ Page {
                 color: Theme.highlightColor
                 font.pixelSize: Theme.fontSizeSmall
                 //: Instructional text on the empty create-conversation page
-                //% "Enter a Signal username (like johndoe.99) or paste a signal.me link to start a conversation. You can also scan a QR code from the pull-down menu."
-                text: qsTrId("whisperfish-username-instructions")
+                //% "Enter a phone number or a Signal username (like johndoe.99), or paste a signal.me link, to start a conversation. You can also scan a QR code from the pull-down menu."
+                text: qsTrId("whisperfish-username-or-phone-instructions")
             }
 
             TextField {
                 id: queryField
                 visible: root.inputMode
                 width: parent.width
-                //: Placeholder for the username/link entry field
-                //% "Username or signal.me link"
-                placeholderText: qsTrId("whisperfish-username-query-placeholder")
-                //: Label for the username/link entry field
-                //% "Username"
-                label: qsTrId("whisperfish-username-query-label")
+                //: Placeholder for the username/link/phone number entry field
+                //% "Phone number, username or link"
+                placeholderText: qsTrId("whisperfish-username-or-phone-query-placeholder")
+                //: Label for the username/link/phone number entry field
+                //% "Phone number or username"
+                label: qsTrId("whisperfish-username-or-phone-query-label")
                 text: createConversation.query
                 inputMethodHints: Qt.ImhNoPredictiveText
                 enabled: !createConversation.busy

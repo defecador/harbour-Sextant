@@ -1,4 +1,4 @@
-//! Username-lookup result carried on the username-lookup observer channel.
+//! Username- and phone-number-lookup result carried on the lookup observer channel.
 //!
 //! The observer core does not interpret this payload; it only routes on
 //! [`Subject`] (`Subject::of::<UsernameLookup>()`) + [`Event::key`]. The
@@ -12,10 +12,10 @@
 //! Compare [`crate::model::typing::TypingEvent`], the established precedent
 //! for a process event whose subject *is* the payload type.
 
-use libsignal_protocol::Aci;
+use libsignal_protocol::ServiceId;
 use whisperfish_store::store::observer::PrimaryKey;
 
-/// The terminal state of a username/username-link resolution.
+/// The terminal state of a username/username-link/phone-number resolution.
 ///
 /// All variants are safe to surface to QML: link-decryption / parsing failures
 /// are already collapsed upstream in `libsignal-service-rs` to a generic
@@ -29,8 +29,11 @@ pub enum UsernameLookupResult {
     /// (which implies "something went wrong"): this is the normal "user typed a
     /// valid thing that doesn't exist" outcome.
     NotFound,
-    /// A well-formed lookup completed and identified the account.
-    Resolved { aci: Aci, username: String },
+    /// A well-formed lookup completed and identified the account. Username
+    /// lookups always yield an ACI; a phone-number lookup may only yield a
+    /// PNI. `name` is what to show until the profile is fetched: the
+    /// username, or the phone number in E.164 form.
+    Resolved { service_id: ServiceId, name: String },
     /// The query was not a username or link, the websocket/HTTP call failed,
     /// or a decrypted link was malformed. The string is a translatable hint,
     /// not a structured error.
@@ -39,8 +42,9 @@ pub enum UsernameLookupResult {
 
 /// One resolution outcome, broadcast on the observer channel.
 ///
-/// `query` is the exact string submitted (a bare username like `johndoe.99`, or
-/// a `https://signal.me/#eu/<payload>` link / bare payload). It is duplicated
+/// `query` is the exact string submitted (a bare username like `johndoe.99`, a
+/// `https://signal.me/#eu/<payload>` link / bare payload, or a phone number as
+/// typed). It is duplicated
 /// on [`Event::key`] as a `PrimaryKey::StringRowId` so a future keyed-interest
 /// migration needs no payload change.
 #[derive(Clone, Debug)]

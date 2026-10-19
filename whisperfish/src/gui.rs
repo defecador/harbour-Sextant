@@ -388,12 +388,16 @@ pub fn run(config: crate::config::SignalConfig) -> Result<(), anyhow::Error> {
         app.set_object_property("SessionModel".into(), session_methods.pinned());
         let client_actor =
             worker::ClientActor::new(&mut app, std::sync::Arc::clone(&config))?.start();
-        // Username resolver is a standalone subactor (no ClientActor
-        // dependency): username/link lookups use the unidentified websocket,
-        // which needs no credentials. It receives `StorageReady` alongside
-        // the client actor below; lookups before that point are dropped.
-        let username_resolver =
-            worker::username::UsernameResolver::new(config.get_signal_server()).start();
+        // Username resolver subactor: username/link lookups use the
+        // unidentified websocket, which needs no credentials; phone-number
+        // lookups borrow the client actor's identified one. It receives
+        // `StorageReady` alongside the client actor below; lookups before
+        // that point are dropped.
+        let username_resolver = worker::username::UsernameResolver::new(
+            std::sync::Arc::clone(&config),
+            client_actor.clone(),
+        )
+        .start();
         app_state
             .username_resolver
             .borrow_mut()

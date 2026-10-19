@@ -17,8 +17,16 @@
 #
 # cmake/ninja get installed via zypper if missing; Go must be bind-mounted in
 # (checked via `go version`) since it's not packaged for this image. Output
-# lands in ./out/{libcrypto.a,libssl.a} relative to wherever this script's
-# CWD is -- copy those into boringssl/aarch64-unknown-linux-gnu/lib/.
+# lands in /out/{lib,include} -- copy that tree to boringssl/aarch64-unknown-linux-gnu/.
+#
+# The same build also serves libsignal-net's `boring-sys` (pulled in by
+# libsignal-service's `cdsi` feature, for phone-number lookup), via
+# BORING_BSSL_PATH in harbour-sextant.spec. boring-sys generates its Rust
+# bindings from these headers, so the source must be the exact commit its
+# `deps/boringssl` submodule pins, with its always-applied boring-pq.patch on
+# top. Mount boring-sys's patches/ directory at /patches:
+#
+#     -v ~/.cargo/git/checkouts/boring-*/<rev>/boring-sys/patches:/patches:ro
 set -e
 echo "=== started $(date -Is) ==="
 
@@ -35,16 +43,23 @@ sudo zypper --non-interactive install -y cmake ninja 2>&1 | tail -5
 cmake --version | head -1
 ninja --version
 
+# boring-sys signal-v5.0.2's deps/boringssl submodule.
+BORINGSSL_COMMIT=${BORINGSSL_COMMIT:-91a66a59b6c1435120ff83e245d7719411294386}
+
 WORK=$HOME/boringssl-work
 SRC="$WORK/src"
 if [ ! -d "$SRC/.git" ]; then
   echo "=== cloning boringssl ==="
-  git clone --depth 1 https://boringssl.googlesource.com/boringssl "$SRC"
-else
-  echo "=== reusing existing clone ==="
+  git init -q "$SRC"
+  git -C "$SRC" remote add origin https://boringssl.googlesource.com/boringssl
 fi
 cd "$SRC"
+git fetch -q --depth 1 origin "$BORINGSSL_COMMIT"
+git checkout -q --force FETCH_HEAD
+git clean -qfdx
 git log --oneline -1
+echo "=== applying boring-pq.patch ==="
+git apply -v --whitespace=fix /patches/boring-pq.patch
 
 # The raw cross-gcc only produces valid target code inside an sb2 session:
 # outside of one, its internal `as`/`ld` invocations resolve to the
@@ -110,6 +125,8 @@ echo "=== output ==="
 ls -la libcrypto.a libssl.a
 file libcrypto.a libssl.a 2>&1 || true
 
-mkdir -p /out
-cp -v libcrypto.a libssl.a /out/
+mkdir -p /out/lib
+cp -v libcrypto.a libssl.a /out/lib/
+rm -rf /out/include
+cp -r "$SRC/include" /out/include
 echo "=== finished $(date -Is) rc=0 ==="

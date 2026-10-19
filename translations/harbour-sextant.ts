@@ -5,20 +5,20 @@
     <name></name>
     <message id="whisperfish-session-has-attachment">
         <location filename="../qml/cover/CoverPage.qml" line="174"/>
-        <location filename="../qml/delegates/SessionDelegate.qml" line="75"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="76"/>
         <source>Attachment</source>
         <extracomment>Session contains an attachment label</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-session-is-voice-note">
         <location filename="../qml/cover/CoverPage.qml" line="168"/>
-        <location filename="../qml/delegates/SessionDelegate.qml" line="68"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="69"/>
         <source>Voice Message</source>
         <extracomment>Session is a voice note</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-session-delete-all">
-        <location filename="../qml/delegates/SessionDelegate.qml" line="130"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="131"/>
         <source>All messages deleted</source>
         <oldsource>Deleting all messages</oldsource>
         <extracomment>Delete all messages from session (past tense)</extracomment>
@@ -43,8 +43,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-session-note-to-self">
-        <location filename="../qml/delegates/SessionDelegate.qml" line="230"/>
-        <location filename="../qml/harbour-whisperfish-main.qml" line="203"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="231"/>
+        <location filename="../qml/harbour-sextant-main.qml" line="203"/>
         <location filename="../qml/pages/SearchPage.qml" line="144"/>
         <location filename="../qml/pages/ShareDestinationV1.qml" line="106"/>
         <location filename="../qml/pages/ShareDestinationV2.qml" line="105"/>
@@ -54,108 +54,108 @@
     </message>
     <message id="whisperfish-message-preview-draft">
         <location filename="../qml/cover/CoverPage.qml" line="150"/>
-        <location filename="../qml/delegates/SessionDelegate.qml" line="254"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="255"/>
         <source>Draft: %1</source>
         <extracomment>Message preview for a saved, unsent message</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-session-mark-unpinned">
-        <location filename="../qml/delegates/SessionDelegate.qml" line="389"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="390"/>
         <source>Unpin</source>
         <extracomment>&apos;Unpin&apos; conversation from the top of the view</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-session-mark-pinned">
-        <location filename="../qml/delegates/SessionDelegate.qml" line="392"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="393"/>
         <source>Pin to top</source>
         <extracomment>&apos;Pin&apos; conversation to the top of the view</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-session-mark-unmuted">
-        <location filename="../qml/delegates/SessionDelegate.qml" line="401"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="402"/>
         <source>Unmute conversation</source>
         <oldsource>Mark as unmuted</oldsource>
         <extracomment>Mark conversation as unmuted</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-session-mark-muted">
-        <location filename="../qml/delegates/SessionDelegate.qml" line="404"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="405"/>
         <source>Mute conversation</source>
         <oldsource>Mark as muted</oldsource>
         <extracomment>Mark conversation as muted</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-session-mark-unarchived">
-        <location filename="../qml/delegates/SessionDelegate.qml" line="412"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="413"/>
         <source>Restore to inbox</source>
         <extracomment>Show archived messages again in the main page</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-session-mark-archived">
-        <location filename="../qml/delegates/SessionDelegate.qml" line="415"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="416"/>
         <source>Archive conversation</source>
         <extracomment>Move the conversation to archived conversations</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-session-delete">
-        <location filename="../qml/delegates/SessionDelegate.qml" line="422"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="423"/>
         <source>Delete conversation</source>
         <extracomment>Delete all messages from session menu</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-notification-missed-voice-call">
-        <location filename="../qml/harbour-whisperfish-main.qml" line="287"/>
+        <location filename="../qml/harbour-sextant-main.qml" line="287"/>
         <source>Missed voice call</source>
         <extracomment>Notification text for missed call notification</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-notification-missed-video-call">
-        <location filename="../qml/harbour-whisperfish-main.qml" line="291"/>
+        <location filename="../qml/harbour-sextant-main.qml" line="291"/>
         <source>Missed video call</source>
         <extracomment>Notification text for missed call notification</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-notification-default-message">
-        <location filename="../qml/harbour-whisperfish-main.qml" line="359"/>
+        <location filename="../qml/harbour-sextant-main.qml" line="366"/>
         <source>New Message</source>
         <extracomment>Default label for new message notification</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-notification-mark_as_read">
-        <location filename="../qml/harbour-whisperfish-main.qml" line="426"/>
+        <location filename="../qml/harbour-sextant-main.qml" line="440"/>
         <source>Mark as read</source>
         <extracomment>Notification action: mark message as read</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-notification-reply_to_message">
-        <location filename="../qml/harbour-whisperfish-main.qml" line="436"/>
+        <location filename="../qml/harbour-sextant-main.qml" line="450"/>
         <source>Reply</source>
         <extracomment>Notification action: Reply to (i.e. quote) the message</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-fatal-error-setup-client">
-        <location filename="../qml/harbour-whisperfish-main.qml" line="536"/>
+        <location filename="../qml/harbour-sextant-main.qml" line="550"/>
         <source>Failed to setup Signal client</source>
         <extracomment>Failed to setup signal client error message</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-fatal-error-invalid-datastore">
-        <location filename="../qml/harbour-whisperfish-main.qml" line="541"/>
+        <location filename="../qml/harbour-sextant-main.qml" line="555"/>
         <source>Failed to setup data storage</source>
         <oldsource>Failed to setup datastore</oldsource>
         <extracomment>Failed to setup datastore error message</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="permission-la-data">
-        <location filename="../qml/harbour-whisperfish-main.qml" line="744"/>
+        <location filename="../qml/harbour-sextant-main.qml" line="769"/>
         <source>Sextant data storage</source>
-        <extracomment>Permission for Whisperfish data storage</extracomment>
+        <extracomment>Permission for Sextant data storage</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="permission-la-data_description">
-        <location filename="../qml/harbour-whisperfish-main.qml" line="748"/>
+        <location filename="../qml/harbour-sextant-main.qml" line="773"/>
         <source>Store configuration and messages</source>
-        <extracomment>Permission description for Whisperfish data storage</extracomment>
+        <extracomment>Permission description for Sextant data storage</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-show-archived-menu">
@@ -173,13 +173,13 @@
     <message id="whisperfish-subtitle-active-conversations">
         <location filename="../qml/pages/MainPage.qml" line="251"/>
         <source>Conversations</source>
-        <extracomment>Whisperfish subtitle for active conversations aka. &quot;inbox&quot;</extracomment>
+        <extracomment>Sextant subtitle for active conversations aka. &quot;inbox&quot;</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-subtitle-archived-conversations">
         <location filename="../qml/pages/MainPage.qml" line="254"/>
         <source>Archived conversations</source>
-        <extracomment>Whisperfish subtitle for archived conversations</extracomment>
+        <extracomment>Sextant subtitle for archived conversations</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-no-messages-hint-text-237">
@@ -235,13 +235,13 @@
     <message id="whisperfish-version">
         <location filename="../qml/pages/About.qml" line="35"/>
         <source>Sextant v%1</source>
-        <extracomment>Whisperfish version string</extracomment>
+        <extracomment>Sextant version string</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-description">
         <location filename="../qml/pages/About.qml" line="45"/>
         <source>Signal client for Sailfish OS</source>
-        <extracomment>Whisperfish description</extracomment>
+        <extracomment>Sextant description</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-description-section">
@@ -254,13 +254,19 @@
         <location filename="../qml/pages/About.qml" line="64"/>
         <source>Sextant is an unofficial, but advanced Signal client for Sailfish OS, forked from Whisperfish. Sextant is highly usable, but is still considered beta quality software. Make sure to update regularily! Do not ever contact the Signal developers about a Sextant issue, contact us instead!</source>
         <oldsource>Whisperfish is an unofficial, but advanced Signal client for Sailfish OS. Whisperfish is highly usable, but is still considered beta quality software. Make sure to update regularily! Also, check our Wiki and feel free to contribute to it! Do not ever contact the Signal developers about a Whisperfish issue, contact us instead!.</oldsource>
-        <extracomment>Whisperfish description, longer version, also for Jolla Store</extracomment>
+        <extracomment>Sextant description, longer version, also for Jolla Store</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-build-id">
         <location filename="../qml/pages/About.qml" line="78"/>
         <source>Build ID: %1</source>
-        <extracomment>Whisperfish long version string and build ID</extracomment>
+        <extracomment>Sextant long version string and build ID</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="sextant-upstream-project">
+        <location filename="../qml/pages/About.qml" line="119"/>
+        <source>Whisperfish (original project)</source>
+        <extracomment>Link to the original upstream project this app is forked from</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-translators">
@@ -431,12 +437,6 @@
         <extracomment>Copyright</extracomment>
         <translation type="unfinished"></translation>
     </message>
-    <message id="whisperfish-about-wiki-link">
-        <location filename="../qml/pages/About.qml" line="119"/>
-        <source>Visit the Wiki</source>
-        <extracomment>Visit the Wiki button, tapping links to the Whisperfish Wiki</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
     <message id="whisperfish-extra-copyright">
         <location filename="../qml/pages/About.qml" line="151"/>
         <source>Additional Copyright</source>
@@ -568,50 +568,50 @@
     <message id="whisperfish-reconnect">
         <location filename="../qml/pages/MainPage.qml" line="85"/>
         <source>Reconnect</source>
-        <extracomment>Whisperfish main menu item: restart websocket/reconnect</extracomment>
+        <extracomment>Sextant main menu item: restart websocket/reconnect</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-reconnecting">
         <location filename="../qml/pages/MainPage.qml" line="90"/>
         <source>Reconnecting...</source>
-        <extracomment>Main page notification message when Whisperfish is trying to reconnect</extracomment>
+        <extracomment>Main page notification message when Sextant is trying to reconnect</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-new-conversation-menu">
         <location filename="../qml/pages/MainPage.qml" line="96"/>
         <source>New conversation</source>
-        <extracomment>Whisperfish main menu item: start a conversation by username/QR</extracomment>
+        <extracomment>Sextant main menu item: start a conversation by username/QR</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-settings-menu">
         <location filename="../qml/pages/MainPage.qml" line="114"/>
         <source>Settings</source>
-        <extracomment>Whisperfish settings menu item</extracomment>
+        <extracomment>Sextant settings menu item</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-connection-status-disconnected">
         <location filename="../qml/pages/MainPage.qml" line="284"/>
         <source>Disconnected</source>
-        <extracomment>Whisperfish connection status message</extracomment>
+        <extracomment>Sextant connection status message</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-connection-status-reconnecting">
         <location filename="../qml/pages/MainPage.qml" line="287"/>
         <source>Loading messages</source>
         <oldsource>Synchronizing</oldsource>
-        <extracomment>Whisperfish connection status message</extracomment>
+        <extracomment>Sextant connection status message</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-registration-required-message">
         <location filename="../qml/pages/MainPage.qml" line="302"/>
         <source>Registration required</source>
-        <extracomment>Whisperfish registration required message</extracomment>
+        <extracomment>Sextant registration required message</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-locked-message">
         <location filename="../qml/pages/MainPage.qml" line="306"/>
         <source>Locked</source>
-        <extracomment>Whisperfish locked message</extracomment>
+        <extracomment>Sextant locked message</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-remorse-deleted-messages-locally" numerus="yes">
@@ -1102,7 +1102,7 @@ Summary of all selected recipients, e.g. &quot;Bob, Jane, 75553243&quot;</extrac
     <message id="whisperfish-password-info">
         <location filename="../qml/pages/SetupPasswordPage.qml" line="26"/>
         <source>Sextant stores identity keys, session state, and local message data encrypted on disk. The password you set is not stored anywhere and you will not be able to restore your data if you lose your password. Note: Attachments are currently stored unencrypted. You can disable storing of attachments in the Settings page.</source>
-        <extracomment>Whisperfish password informational message</extracomment>
+        <extracomment>Sextant password informational message</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-registration-message">
@@ -1607,7 +1607,8 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-settings-autostart-manual-info">
         <location filename="../qml/pages/Settings.qml" line="541"/>
-        <source>Sextant does not have the permission to change the autostart settings. You can enable or disable autostart manually from the command line by running &apos;systemctl --user enable harbour-whisperfish.service&apos; or &apos;systemctl --user disable harbour-whisperfish.service&apos;</source>
+        <source>Sextant does not have the permission to change the autostart settings. You can enable or disable autostart manually from the command line by running &apos;systemctl --user enable harbour-sextant.service&apos; or &apos;systemctl --user disable harbour-sextant.service&apos;</source>
+        <oldsource>Sextant does not have the permission to change the autostart settings. You can enable or disable autostart manually from the command line by running &apos;systemctl --user enable harbour-whisperfish.service&apos; or &apos;systemctl --user disable harbour-whisperfish.service&apos;</oldsource>
         <extracomment>Settings page info how to enable autostart manually</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -2002,19 +2003,19 @@ Settings page share contacts</extracomment>
         </translation>
     </message>
     <message id="whisperfish-message-no-timestamp">
-        <location filename="../qml/components/message/InfoItem.qml" line="102"/>
+        <location filename="../qml/components/message/InfoItem.qml" line="101"/>
         <source>no time</source>
         <extracomment>Placeholder note if a message doesn&apos;t have a timestamp (which must not happen).</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-message-show-less">
-        <location filename="../qml/components/message/InfoItem.qml" line="28"/>
+        <location filename="../qml/components/message/InfoItem.qml" line="29"/>
         <source>show less</source>
         <extracomment>Hint for very long messages, while expanded</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-message-show-more">
-        <location filename="../qml/components/message/InfoItem.qml" line="31"/>
+        <location filename="../qml/components/message/InfoItem.qml" line="32"/>
         <source>show more</source>
         <extracomment>Hint for very long messages, while not expanded</extracomment>
         <translation type="unfinished"></translation>
@@ -2022,7 +2023,7 @@ Settings page share contacts</extracomment>
     <message id="whisperfish-sender-name-label-outgoing">
         <location filename="../qml/components/QuotedMessagePreview.qml" line="116"/>
         <location filename="../qml/components/SenderNameLabel.qml" line="51"/>
-        <location filename="../qml/harbour-whisperfish-main.qml" line="207"/>
+        <location filename="../qml/harbour-sextant-main.qml" line="207"/>
         <location filename="../qml/pages/SearchPage.qml" line="210"/>
         <location filename="../qml/pages/SearchPage.qml" line="219"/>
         <source>You</source>
@@ -2032,8 +2033,8 @@ Settings page share contacts</extracomment>
     <message id="whisperfish-recipient-no-name">
         <location filename="../qml/components/GroupMemberListView.qml" line="202"/>
         <location filename="../qml/components/QuotedMessagePreview.qml" line="120"/>
-        <location filename="../qml/delegates/MessageDelegate.qml" line="235"/>
-        <location filename="../qml/delegates/SessionDelegate.qml" line="39"/>
+        <location filename="../qml/delegates/MessageDelegate.qml" line="236"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="40"/>
         <location filename="../qml/pages/ConversationPage.qml" line="107"/>
         <location filename="../qml/pages/SearchPage.qml" line="141"/>
         <source>(no name)</source>
@@ -2057,14 +2058,14 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-message-deleted-note">
         <location filename="../qml/cover/CoverPage.qml" line="155"/>
-        <location filename="../qml/delegates/MessageDelegate.qml" line="313"/>
-        <location filename="../qml/delegates/SessionDelegate.qml" line="51"/>
+        <location filename="../qml/delegates/MessageDelegate.qml" line="314"/>
+        <location filename="../qml/delegates/SessionDelegate.qml" line="52"/>
         <source>this message was deleted</source>
         <extracomment>Placeholder note for a deleted message</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-message-empty-note">
-        <location filename="../qml/delegates/MessageDelegate.qml" line="317"/>
+        <location filename="../qml/delegates/MessageDelegate.qml" line="318"/>
         <source>this message is empty</source>
         <extracomment>Placeholder note if an empty message is encountered.</extracomment>
         <translation type="unfinished"></translation>
@@ -2417,8 +2418,8 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-service-message-not-supported">
         <location filename="../qml/delegates/ServiceMessageDelegate.qml" line="337"/>
-        <source>This service message of is not yet supported by Sextant. Please file a bug report. (Flags: %1, Type: %2, Contents: &quot;%3&quot;)</source>
-        <oldsource>This service message is not yet supported by Whisperfish. Please file a bug report. (Type: %1)</oldsource>
+        <source>This service message of is not yet supported by Sextant. Please file a bug report. (Flags: %1, Type: %2, Contents: \&quot;%3\&quot;)</source>
+        <oldsource>This service message of is not yet supported by Sextant. Please file a bug report. (Flags: %1, Type: %2, Contents: &quot;%3&quot;)</oldsource>
         <extracomment>Service message, %1 is an integer, %2 is a word, %3 is the message text (if any)</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -2455,7 +2456,7 @@ Settings page share contacts</extracomment>
         <location filename="../qml/pages/ViewImageGalleryPage.qml" line="123"/>
         <location filename="../qml/pages/ViewImagePage.qml" line="70"/>
         <source>Export image</source>
-        <extracomment>Copy the attachment image out of Whisperfish</extracomment>
+        <extracomment>Copy the attachment image out of Sextant</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-view-image-page-loading">
@@ -2475,7 +2476,7 @@ Settings page share contacts</extracomment>
     <message id="whisperfish-export-video-menu">
         <location filename="../qml/pages/ViewVideoPage.qml" line="60"/>
         <source>Export video</source>
-        <extracomment>Copy the attachment video out of Whisperfish</extracomment>
+        <extracomment>Copy the attachment video out of Sextant</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-view-video-page-error">
@@ -2485,7 +2486,7 @@ Settings page share contacts</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-group-n-members" numerus="yes">
-        <location filename="../qml/pages/ConversationPage.qml" line="117"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="120"/>
         <source>%n member(s)</source>
         <extracomment>The number of members in a group, you included</extracomment>
         <translation type="unfinished">
@@ -2494,7 +2495,7 @@ Settings page share contacts</extracomment>
         </translation>
     </message>
     <message id="whisperfish-chat-n-messages" numerus="yes">
-        <location filename="../qml/pages/ConversationPage.qml" line="126"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="129"/>
         <source>%n message(s)</source>
         <extracomment>The number of messages in a conversation, displayed in page header</extracomment>
         <translation type="unfinished">
@@ -2503,7 +2504,7 @@ Settings page share contacts</extracomment>
         </translation>
     </message>
     <message id="whisperfish-message-actions-info-label" numerus="yes">
-        <location filename="../qml/pages/ConversationPage.qml" line="408"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="411"/>
         <source>%n message(s) selected</source>
         <oldsource>%1 message(s) selected</oldsource>
         <extracomment>Info label shown while selecting messages</extracomment>
@@ -2513,13 +2514,13 @@ Settings page share contacts</extracomment>
         </translation>
     </message>
     <message id="whisperfish-message-action-clear-selection">
-        <location filename="../qml/pages/ConversationPage.qml" line="432"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="435"/>
         <source>Clear selection</source>
         <extracomment>Message action description, shown if one or more messages are selected</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-message-action-copy" numerus="yes">
-        <location filename="../qml/pages/ConversationPage.qml" line="443"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="446"/>
         <source>Copy %n message(s)</source>
         <oldsource>Copy %1 message(s)</oldsource>
         <extracomment>Message action description</extracomment>
@@ -2529,14 +2530,14 @@ Settings page share contacts</extracomment>
         </translation>
     </message>
     <message id="whisperfish-message-action-info">
-        <location filename="../qml/pages/ConversationPage.qml" line="454"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="457"/>
         <source>Show message info</source>
         <extracomment>Message action description (only available if n==1)</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-message-action-delete-for-self" numerus="yes">
-        <location filename="../qml/pages/ConversationPage.qml" line="468"/>
-        <location filename="../qml/pages/ConversationPage.qml" line="533"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="471"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="536"/>
         <source>Locally delete %n message(s)</source>
         <oldsource>Delete %1 message(s) for me</oldsource>
         <extracomment>Message action description</extracomment>
@@ -2546,8 +2547,8 @@ Settings page share contacts</extracomment>
         </translation>
     </message>
     <message id="whisperfish-message-action-delete-for-all" numerus="yes">
-        <location filename="../qml/pages/ConversationPage.qml" line="482"/>
-        <location filename="../qml/pages/ConversationPage.qml" line="545"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="485"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="548"/>
         <source>Delete %n message(s) for all</source>
         <oldsource>Delete %1 message(s) for all</oldsource>
         <extracomment>Message action description</extracomment>
@@ -2557,8 +2558,8 @@ Settings page share contacts</extracomment>
         </translation>
     </message>
     <message id="whisperfish-message-action-resend" numerus="yes">
-        <location filename="../qml/pages/ConversationPage.qml" line="497"/>
-        <location filename="../qml/pages/ConversationPage.qml" line="559"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="500"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="562"/>
         <source>Retry sending %n failed message(s)</source>
         <oldsource>Retry sending (the) failed message(s)</oldsource>
         <extracomment>Message action description</extracomment>
@@ -2568,8 +2569,8 @@ Settings page share contacts</extracomment>
         </translation>
     </message>
     <message id="whisperfish-message-action-transcribe" numerus="yes">
-        <location filename="../qml/pages/ConversationPage.qml" line="512"/>
-        <location filename="../qml/pages/ConversationPage.qml" line="573"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="515"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="576"/>
         <source>Transcribe %n message(s)</source>
         <extracomment>Message action description</extracomment>
         <translation type="unfinished">
@@ -2578,13 +2579,13 @@ Settings page share contacts</extracomment>
         </translation>
     </message>
     <message id="whisperfish-group-request-information">
-        <location filename="../qml/pages/ConversationPage.qml" line="622"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="625"/>
         <source>Let the group members message with you and let its members see your profile information?</source>
         <extracomment>Information about a pending or blocked group</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-message-request-information">
-        <location filename="../qml/pages/ConversationPage.qml" line="625"/>
+        <location filename="../qml/pages/ConversationPage.qml" line="628"/>
         <source>Let the contact message with you and let them see your profile information?</source>
         <extracomment>Information about a pending or blocked recipient</extracomment>
         <translation type="unfinished"></translation>
@@ -2679,75 +2680,87 @@ Settings page share contacts</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-username-leading-at-hint">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="47"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="58"/>
         <source>Usernames don&apos;t start with @.</source>
         <extracomment>Live validation hint for a leading @</extracomment>
         <translation type="unfinished"></translation>
     </message>
-    <message id="whisperfish-username-format-hint">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="51"/>
-        <source>Enter a username (e.g. johndoe.99) or a signal.me link.</source>
-        <extracomment>Live validation hint when the entered text is neither a username nor a link</extracomment>
+    <message id="whisperfish-username-or-phone-format-hint">
+        <location filename="../qml/pages/CreateConversationPage.qml" line="62"/>
+        <source>Enter a username (e.g. johndoe.99), a signal.me link or a phone number.</source>
+        <extracomment>Live validation hint when the entered text is neither a username, a link nor a phone number</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="whisperfish-phone-number-not-found-text">
+        <location filename="../qml/pages/CreateConversationPage.qml" line="93"/>
+        <source>%1 is not on Signal, or doesn&apos;t let people find them by phone number.</source>
+        <extracomment>Phone number lookup completed but no account matched</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-username-not-found-text">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="81"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="97"/>
         <source>%1 is not a Signal user. Make sure you&apos;ve entered the complete username.</source>
         <extracomment>Username lookup completed but no account matched</extracomment>
         <translation type="unfinished"></translation>
     </message>
+    <message id="whisperfish-phone-number-invalid-text">
+        <location filename="../qml/pages/CreateConversationPage.qml" line="101"/>
+        <source>That doesn&apos;t look like a valid phone number. Try including the country code, like +34.</source>
+        <extracomment>The entered phone number couldn&apos;t be understood</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
     <message id="whisperfish-username-resolver-unavailable-text">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="85"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="105"/>
         <source>Not ready yet. Please try again in a moment.</source>
         <extracomment>Username resolver actor not available (boot-window race)</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-username-lookup-failed-text">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="89"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="109"/>
         <source>Couldn&apos;t look up this username or link.</source>
         <extracomment>Username lookup failed for a generic reason (network / malformed link)</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-username-scan-qr-menu">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="127"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="147"/>
         <source>Scan QR code</source>
         <extracomment>Pull-down menu item to scan a username-link QR code</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-username-clear-menu">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="134"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="154"/>
         <source>Clear</source>
         <extracomment>Pull-down menu item to clear the current query and retry</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-new-conversation-title">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="153"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="173"/>
         <source>New conversation</source>
         <extracomment>Page header title when a new conversation is being created</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-creating-conversation-description">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="157"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="177"/>
         <source>Creating conversation</source>
         <extracomment>Repeat of the title in the header description when a name is known</extracomment>
         <translation type="unfinished"></translation>
     </message>
-    <message id="whisperfish-username-instructions">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="170"/>
-        <source>Enter a Signal username (like johndoe.99) or paste a signal.me link to start a conversation. You can also scan a QR code from the pull-down menu.</source>
+    <message id="whisperfish-username-or-phone-instructions">
+        <location filename="../qml/pages/CreateConversationPage.qml" line="190"/>
+        <source>Enter a phone number or a Signal username (like johndoe.99), or paste a signal.me link, to start a conversation. You can also scan a QR code from the pull-down menu.</source>
         <extracomment>Instructional text on the empty create-conversation page</extracomment>
         <translation type="unfinished"></translation>
     </message>
-    <message id="whisperfish-username-query-placeholder">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="179"/>
-        <source>Username or signal.me link</source>
-        <extracomment>Placeholder for the username/link entry field</extracomment>
+    <message id="whisperfish-username-or-phone-query-placeholder">
+        <location filename="../qml/pages/CreateConversationPage.qml" line="199"/>
+        <source>Phone number, username or link</source>
+        <extracomment>Placeholder for the username/link/phone number entry field</extracomment>
         <translation type="unfinished"></translation>
     </message>
-    <message id="whisperfish-username-query-label">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="182"/>
-        <source>Username</source>
-        <extracomment>Label for the username/link entry field</extracomment>
+    <message id="whisperfish-username-or-phone-query-label">
+        <location filename="../qml/pages/CreateConversationPage.qml" line="202"/>
+        <source>Phone number or username</source>
+        <extracomment>Label for the username/link/phone number entry field</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-captcha-test-title">
@@ -2786,7 +2799,7 @@ Settings page share contacts</extracomment>
         <location filename="../qml/pages/ViewAudioPage.qml" line="31"/>
         <location filename="../qml/pages/ViewFilePage.qml" line="31"/>
         <source>Export file</source>
-        <extracomment>Copy the attachment file out of Whisperfish</extracomment>
+        <extracomment>Copy the attachment file out of Sextant</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-disappearing-messages-setting">
@@ -2924,49 +2937,49 @@ Settings page share contacts</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-call-connected">
-        <location filename="../qml/pages/RingingDialog.qml" line="123"/>
+        <location filename="../qml/pages/RingingDialog.qml" line="138"/>
         <source>Connected</source>
         <extracomment>Shown on the call dialog once the call is answered and media flows</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-call-connecting">
-        <location filename="../qml/pages/RingingDialog.qml" line="128"/>
+        <location filename="../qml/pages/RingingDialog.qml" line="143"/>
         <source>Connecting…</source>
         <extracomment>Shown on the call dialog while the media connection is being set up</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-call-outgoing">
-        <location filename="../qml/pages/RingingDialog.qml" line="133"/>
+        <location filename="../qml/pages/RingingDialog.qml" line="148"/>
         <source>Calling…</source>
         <extracomment>Shown on the call dialog while an outgoing call is ringing</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-incoming-voice-call-title">
-        <location filename="../qml/pages/RingingDialog.qml" line="96"/>
+        <location filename="../qml/pages/RingingDialog.qml" line="153"/>
         <source>Incoming voice call</source>
         <extracomment>Title of the dialog shown when a voice call is incoming</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-incoming-video-call-title">
-        <location filename="../qml/pages/RingingDialog.qml" line="99"/>
+        <location filename="../qml/pages/RingingDialog.qml" line="156"/>
         <source>Incoming video call</source>
         <extracomment>Title of the dialog shown when a video call is incoming</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-calling-decline">
-        <location filename="../qml/pages/RingingDialog.qml" line="117"/>
+        <location filename="../qml/pages/RingingDialog.qml" line="177"/>
         <source>Decline</source>
         <extracomment>Button to decline an incoming call</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-calling-answer">
-        <location filename="../qml/pages/RingingDialog.qml" line="127"/>
+        <location filename="../qml/pages/RingingDialog.qml" line="187"/>
         <source>Answer</source>
         <extracomment>Button to answer an incoming call</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-calling-hang-up">
-        <location filename="../qml/pages/RingingDialog.qml" line="147"/>
+        <location filename="../qml/pages/RingingDialog.qml" line="209"/>
         <source>Hang up</source>
         <extracomment>Button to hang up/cancel an outgoing ringing call</extracomment>
         <translation type="unfinished"></translation>
@@ -2979,7 +2992,8 @@ Settings page share contacts</extracomment>
     </message>
     <message id="whisperfish-rename-device-input-desc">
         <location filename="../qml/pages/RenameDevicePage.qml" line="33"/>
-        <source>Rename device &quot;%1&quot;</source>
+        <source>Rename device \&quot;%1\&quot;</source>
+        <oldsource>Rename device &quot;%1&quot;</oldsource>
         <extracomment>Description for rename device input field</extracomment>
         <translation type="unfinished"></translation>
     </message>

@@ -308,16 +308,22 @@ FEATURES="$FEATURES,diesel-instrumentation"
 FEATURES="$FEATURES,calling"
 # ringrtc requires an output directory for the WebRTC artifacts
 export OUTPUT_DIR=`realpath .`/ringrtc/322/${SB2_RUST_TARGET_TRIPLE}
-# ringrtc's `system_ssl` feature just does `cargo:rustc-link-lib=ssl`/
-# `=crypto` and lets the linker's native-library search resolve them --
-# which, on this project, silently finds the vendored OpenSSL built for
-# SQLCipher (see boringssl/WHY-BORINGSSL.md) rather than anything we
-# control. A RUSTFLAGS-supplied -L is baked into the base rustc invocation
-# before Cargo appends any build script's own -L/-l, so it reliably wins
-# that search regardless of which build script finishes first.
-RUSTFLAGS_VAR=CARGO_TARGET_$(echo "${SB2_RUST_TARGET_TRIPLE}" | tr 'a-z-' 'A-Z_')_RUSTFLAGS
-export ${RUSTFLAGS_VAR}="-L native=`realpath .`/boringssl/${SB2_RUST_TARGET_TRIPLE}/lib"
 %endif
+
+# libsignal-net's boring-sys (phone-number lookup over CDSI) would otherwise
+# build BoringSSL itself with cmake, which can't run inside sb2; point it at
+# the prebuilt from build-boringssl.sh instead. Its headers must match, since
+# boring-sys generates its bindings from them.
+export BORING_BSSL_PATH=`realpath .`/boringssl/${SB2_RUST_TARGET_TRIPLE}
+# Both boring-sys and ringrtc's `system_ssl` link `ssl`/`crypto` by name and
+# let the linker's search resolve them -- which, on this project, can
+# silently find the vendored OpenSSL built for SQLCipher (see
+# boringssl/WHY-BORINGSSL.md) instead. A RUSTFLAGS-supplied -L is baked into
+# the base rustc invocation before Cargo appends any build script's own
+# -L/-l, so it reliably wins that search regardless of which build script
+# finishes first. It has to be RUSTFLAGS itself: when RUSTFLAGS is set,
+# Cargo ignores CARGO_TARGET_<triple>_RUSTFLAGS entirely.
+export RUSTFLAGS="$RUSTFLAGS -L native=$BORING_BSSL_PATH/lib"
 
 # We could use the %%(version) and %%(release), but SFDK will include a datetime stamp,
 # ordering Cargo to recompile literally every second when the workspace is dirty.

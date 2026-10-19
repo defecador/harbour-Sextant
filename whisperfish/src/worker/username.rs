@@ -1,8 +1,10 @@
-//! Username-resolution subactor.
+//! Username- and phone-number-resolution subactor.
 //!
 //! Resolves a Signal username or a `signal.me` username link to an ACI, using
-//! the *unidentified* websocket (lookups don't require authentication), and
-//! publishes the result onto the observer bus as a [`UsernameLookup`] payload
+//! the *unidentified* websocket (lookups don't require authentication), or a
+//! phone number to an ACI/PNI over CDSI, which does need the *identified*
+//! websocket (borrowed from the [`ClientActor`]) for its credentials. Either
+//! way, the result goes onto the observer bus as a [`UsernameLookup`] payload
 //! keyed on the submitted query string. A [`crate::model::create_conversation`]
 //! model observes `Interest::on::<UsernameLookup>()` and reacts.
 //!
@@ -18,17 +20,22 @@
 //! transport's responsibility; if a longer-lived connection is needed later
 //! (e.g. sharing one with `ProfileUpdater`), that's a follow-up.
 
+use std::sync::Arc;
+use std::time::Duration;
+
 use actix::prelude::*;
 use libsignal_service::{
     configuration::SignalServers,
     prelude::*,
-    protocol::Username,
+    protocol::{ServiceId, Username},
     websocket::{SignalWebSocket, Unidentified},
 };
 
+use crate::config::SignalConfig;
 use crate::gui::StorageReady;
 use crate::model::username_lookup::{UsernameLookup, UsernameLookupResult};
-use crate::store::Storage;
+use crate::store::{Storage, TrustLevel};
+use crate::worker::client::{ClientActor, GetIdentifiedWebsocket};
 
 /// Resolve a username or `signal.me` username link to an ACI.
 ///
@@ -39,16 +46,32 @@ use crate::store::Storage;
 #[rtype(result = "()")]
 pub struct ResolveUsername(pub String);
 
+/// Resolve a phone number, as typed, to an ACI (or, failing that, a PNI).
+/// Numbers without a `+` country prefix are read as being in our own
+/// number's country. Emits a [`UsernameLookup`] keyed on this string, exactly
+/// like [`ResolveUsername`].
+#[derive(actix::Message)]
+#[rtype(result = "()")]
+pub struct ResolvePhoneNumber(pub String);
+
+/// How long a phone-number lookup waits for the identified websocket to come
+/// up before giving up, so the UI's spinner can't run forever while offline.
+const IDENTIFIED_WS_TIMEOUT: Duration = Duration::from_secs(20);
+
 pub struct UsernameResolver {
     storage: Option<Storage>,
     signal_server: SignalServers,
+    config: Arc<SignalConfig>,
+    client: Addr<ClientActor>,
 }
 
 impl UsernameResolver {
-    pub fn new(signal_server: SignalServers) -> Self {
+    pub fn new(config: Arc<SignalConfig>, client: Addr<ClientActor>) -> Self {
         Self {
             storage: None,
-            signal_server,
+            signal_server: config.get_signal_server(),
+            config,
+            client,
         }
     }
 
@@ -128,6 +151,100 @@ impl Handler<ResolveUsername> for UsernameResolver {
     }
 }
 
+impl Handler<ResolvePhoneNumber> for UsernameResolver {
+    type Result = ResponseActFuture<Self, ()>;
+
+    fn handle(
+        &mut self,
+        ResolvePhoneNumber(query): ResolvePhoneNumber,
+        _ctx: &mut Self::Context,
+    ) -> Self::Result {
+        let Some(storage) = self.storage.clone() else {
+            // Same boot-window race as `ResolveUsername`.
+            tracing::warn!("ResolvePhoneNumber dropped: storage not ready");
+            return Box::pin(async {}.into_actor(self));
+        };
+
+        let region = self.config.get_tel().and_then(|tel| tel.country().id());
+        let client = self.client.clone();
+        Box::pin(
+            async move {
+                let result = match phonenumber::parse(region, &query) {
+                    Ok(number) if phonenumber::is_valid(&number) => {
+                        resolve_phone_number(&storage, client, number).await
+                    }
+                    _ => {
+                        tracing::info!("phone number lookup: not a valid phone number");
+                        UsernameLookupResult::Failed(
+                            "whisperfish-phone-number-invalid".into(),
+                        )
+                    }
+                };
+                emit_lookup(&storage, &query, result);
+            }
+            .into_actor(self),
+        )
+    }
+}
+
+/// Looks the number up over CDSI and, on a hit, records the recipient with
+/// both the number and the service ID the server gave us.
+async fn resolve_phone_number(
+    storage: &Storage,
+    client: Addr<ClientActor>,
+    number: phonenumber::PhoneNumber,
+) -> UsernameLookupResult {
+    let ws = match tokio::time::timeout(IDENTIFIED_WS_TIMEOUT, client.send(GetIdentifiedWebsocket))
+        .await
+    {
+        Ok(Ok(Ok(ws))) => ws,
+        Ok(Ok(Err(e))) => {
+            tracing::warn!(error=%e, "phone number lookup: websocket setup failed");
+            return generic_failure();
+        }
+        Ok(Err(e)) => {
+            tracing::warn!(error=%e, "phone number lookup: client actor unavailable");
+            return generic_failure();
+        }
+        Err(_) => {
+            tracing::warn!("phone number lookup: timed out waiting for the websocket");
+            return generic_failure();
+        }
+    };
+
+    // `discover_contact_by_phone_number` needs `&mut`, but the websocket is a
+    // cheap handle onto the shared connection.
+    let mut ws = ws;
+    let service_id = match ws.discover_contact_by_phone_number(&number).await {
+        Ok(Some(service_id)) => service_id,
+        Ok(None) => {
+            tracing::info!("phone number lookup: not registered");
+            return UsernameLookupResult::NotFound;
+        }
+        Err(e) => {
+            tracing::warn!(error=%e, "phone number lookup failed");
+            return generic_failure();
+        }
+    };
+    tracing::info!(
+        service_id = %service_id.service_id_string(),
+        "phone number lookup: resolved"
+    );
+
+    let (aci, pni) = match service_id {
+        ServiceId::Aci(aci) => (Some(aci), None),
+        ServiceId::Pni(pni) => (None, Some(pni)),
+    };
+    // CDSI is Signal's own directory, so the number<->account binding is as
+    // trustworthy as it gets; Certain lets it merge with an existing row.
+    storage.merge_and_fetch_recipient(Some(number.clone()), aci, pni, TrustLevel::Certain);
+
+    UsernameLookupResult::Resolved {
+        service_id,
+        name: number.format().mode(phonenumber::Mode::International).to_string(),
+    }
+}
+
 /// Drives the network classification + lookup. Kept free of actor state so it
 /// reads as a straight port of the `libsignal-service-rs` `usernames` example.
 async fn resolve(
@@ -173,8 +290,8 @@ async fn resolve(
         Ok(Some(aci)) => {
             tracing::info!(%query, aci = %aci.service_id_string(), "username lookup: resolved");
             UsernameLookupResult::Resolved {
-                aci,
-                username: username.to_string(),
+                service_id: aci.into(),
+                name: username.to_string(),
             }
         }
         Ok(None) => {
@@ -198,9 +315,9 @@ fn generic_failure() -> UsernameLookupResult {
 /// username (if any) on it; then publish the lookup outcome regardless of
 /// variant, so the subscribing model drives all three states.
 async fn persist_and_emit(storage: &Storage, query: String, result: UsernameLookupResult) {
-    if let UsernameLookupResult::Resolved { aci, username } = &result {
-        let recipient = storage.fetch_or_insert_recipient_by_address(&(*aci).into());
-        storage.set_recipient_username(recipient.id, username.as_str());
+    if let UsernameLookupResult::Resolved { service_id, name } = &result {
+        let recipient = storage.fetch_or_insert_recipient_by_address(service_id);
+        storage.set_recipient_username(recipient.id, name.as_str());
     }
     emit_lookup(storage, &query, result);
 }
