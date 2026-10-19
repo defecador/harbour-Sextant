@@ -197,6 +197,11 @@ cp %SOURCE2 .cargo/config.toml
 %endif
 
 export PROTOC=/usr/bin/protoc
+# libsignal-svrb's build script looks `protoc` up on $PATH (prost-based ones
+# honour $PROTOC), and the lookup doesn't see /usr/bin/protoc from inside sb2.
+# A plain wrapper script in a directory of its own, passed in as `shim_path`,
+# does get found.
+%{?shim_path:export PATH=%{shim_path}:$PATH}
 protoc --version
 
 # https://git.sailfishos.org/mer-core/gecko-dev/blob/master/rpm/xulrunner-qt5.spec#L224
