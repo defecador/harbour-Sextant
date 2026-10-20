@@ -2692,75 +2692,88 @@ Settings page share contacts</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-phone-number-not-found-text">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="93"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="101"/>
         <source>%1 is not on Signal, or doesn&apos;t let people find them by phone number.</source>
         <extracomment>Phone number lookup completed but no account matched</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-username-not-found-text">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="97"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="105"/>
         <source>%1 is not a Signal user. Make sure you&apos;ve entered the complete username.</source>
         <extracomment>Username lookup completed but no account matched</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-phone-number-invalid-text">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="101"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="109"/>
         <source>That doesn&apos;t look like a valid phone number. Try including the country code, like +34.</source>
         <extracomment>The entered phone number couldn&apos;t be understood</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-username-resolver-unavailable-text">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="105"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="113"/>
         <source>Not ready yet. Please try again in a moment.</source>
         <extracomment>Username resolver actor not available (boot-window race)</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-username-lookup-failed-text">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="109"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="117"/>
         <source>Couldn&apos;t look up this username or link.</source>
         <extracomment>Username lookup failed for a generic reason (network / malformed link)</extracomment>
         <translation type="unfinished"></translation>
     </message>
+    <message id="whisperfish-choose-contact-menu">
+        <location filename="../qml/pages/CreateConversationPage.qml" line="155"/>
+        <source>Choose from contacts</source>
+        <extracomment>Pull-down menu item to pick someone from the address book</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
     <message id="whisperfish-username-scan-qr-menu">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="147"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="162"/>
         <source>Scan QR code</source>
         <extracomment>Pull-down menu item to scan a username-link QR code</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-username-clear-menu">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="154"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="169"/>
         <source>Clear</source>
         <extracomment>Pull-down menu item to clear the current query and retry</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-new-conversation-title">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="173"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="188"/>
         <source>New conversation</source>
         <extracomment>Page header title when a new conversation is being created</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-creating-conversation-description">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="177"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="192"/>
         <source>Creating conversation</source>
         <extracomment>Repeat of the title in the header description when a name is known</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-username-or-phone-instructions">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="190"/>
-        <source>Enter a phone number or a Signal username (like johndoe.99), or paste a signal.me link, to start a conversation. You can also scan a QR code from the pull-down menu.</source>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="205"/>
+        <source>Enter a phone number or a Signal username (like johndoe.99), or paste a signal.me link, to start a conversation. You can also choose someone from your contacts, or scan a QR code, from here or the pull-down menu.</source>
+        <oldsource>Enter a phone number or a Signal username (like johndoe.99), or paste a signal.me link, to start a conversation. You can also scan a QR code from the pull-down menu.</oldsource>
         <extracomment>Instructional text on the empty create-conversation page</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-username-or-phone-query-placeholder">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="199"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="214"/>
         <source>Phone number, username or link</source>
         <extracomment>Placeholder for the username/link/phone number entry field</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-username-or-phone-query-label">
-        <location filename="../qml/pages/CreateConversationPage.qml" line="202"/>
+        <location filename="../qml/pages/CreateConversationPage.qml" line="217"/>
         <source>Phone number or username</source>
         <extracomment>Label for the username/link/phone number entry field</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="whisperfish-choose-contact-button">
+        <location filename="../qml/pages/CreateConversationPage.qml" line="254"/>
+        <source>Choose from contacts</source>
+        <extracomment>Button to pick someone from the address book to start a conversation with</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message id="whisperfish-captcha-test-title">
@@ -3046,6 +3059,12 @@ Settings page share contacts</extracomment>
         <location filename="../qml/pages/UsernameQrScannerPage.qml" line="77"/>
         <source>Starting camera…</source>
         <extracomment>Hint shown while the camera is starting up</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="whisperfish-choose-contact-page-title">
+        <location filename="../qml/pages/ChooseContactPage.qml" line="15"/>
+        <source>Choose a contact</source>
+        <extracomment>Page title when choosing someone from the address book to start a conversation with</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>

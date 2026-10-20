@@ -82,6 +82,14 @@ Page {
         })
     }
 
+    function launchContactPicker() {
+        var page = pageStack.push(Qt.resolvedUrl("ChooseContactPage.qml"))
+        page.numberChosen.connect(function (number) {
+            // Drives set_query -> phone number lookup on the resolver subactor.
+            createConversation.query = number
+        })
+    }
+
     function errorDisplayText() {
         // Maps the model's error id to a human label; unknown/empty ids show empty.
         var e = createConversation.error || ""
@@ -142,6 +150,13 @@ Page {
             // Only the QR scan entry is page-local input; the username field is
             // the primary entry and is always visible in input mode.
             MenuItem {
+                //: Pull-down menu item to pick someone from the address book
+                //% "Choose from contacts"
+                text: qsTrId("whisperfish-choose-contact-menu")
+                visible: root.inputMode && !createConversation.busy
+                onClicked: root.launchContactPicker()
+            }
+            MenuItem {
                 //: Pull-down menu item to scan a username-link QR code
                 //% "Scan QR code"
                 text: qsTrId("whisperfish-username-scan-qr-menu")
@@ -186,7 +201,7 @@ Page {
                 color: Theme.highlightColor
                 font.pixelSize: Theme.fontSizeSmall
                 //: Instructional text on the empty create-conversation page
-                //% "Enter a phone number or a Signal username (like johndoe.99), or paste a signal.me link, to start a conversation. You can also scan a QR code from the pull-down menu."
+                //% "Enter a phone number or a Signal username (like johndoe.99), or paste a signal.me link, to start a conversation. You can also choose someone from your contacts, or scan a QR code, from here or the pull-down menu."
                 text: qsTrId("whisperfish-username-or-phone-instructions")
             }
 
@@ -229,6 +244,15 @@ Page {
                     && queryField.text.length > 0
                     && !root._isValidQuery(queryField.text)
                 text: root._validationHint(queryField.text)
+            }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.inputMode && !createConversation.busy
+                //: Button to pick someone from the address book to start a conversation with
+                //% "Choose from contacts"
+                text: qsTrId("whisperfish-choose-contact-button")
+                onClicked: root.launchContactPicker()
             }
 
             BusyIndicator {
