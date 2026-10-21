@@ -1546,7 +1546,11 @@ impl AugmentedSession {
             SessionType::GroupV1(_group) => true,
             SessionType::GroupV2(_group) => true,
             SessionType::DirectMessage(recipient) => {
-                recipient.is_registered && recipient.uuid.as_ref().is_some_and(|x| !x.is_nil())
+                // A contact found by phone number may only have a PNI until
+                // their first reply; messages can be addressed to that.
+                recipient.is_registered
+                    && (recipient.uuid.as_ref().is_some_and(|x| !x.is_nil())
+                        || recipient.pni.as_ref().is_some_and(|x| !x.is_nil()))
             }
         }
     }
