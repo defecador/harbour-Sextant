@@ -129,8 +129,8 @@ Page {
             spacing: Theme.paddingLarge
 
             PageHeader {
-                title: recipient.name
-                description: recipient.about
+                title: recipient.name || recipient.e164 || ""
+                description: recipient.about || ""
             }
 
             ProfilePicture {
@@ -139,12 +139,12 @@ Page {
                 width: height
                 highlighted: false
                 labelsHighlighted: false
-                imageSource: "file://" + SettingsBridge.avatar_dir + "/" + recipient.uuid
+                imageSource: "file://" + SettingsBridge.avatar_dir + "/" + (recipient.uuid || "")
                 isGroup: false
                 showInfoMark: true
                 infoMarkSource: 'image://theme/icon-s-chat'
                 infoMarkSize: 0.9*Theme.iconSizeSmallPlus
-                infoMarkEmoji: recipient.emoji
+                infoMarkEmoji: recipient.emoji || ""
                 anchors.horizontalCenter: parent.horizontalCenter
                 onClicked: pageStack.push(Qt.resolvedUrl("ViewImagePage.qml"), { title: recipient.name, path: imageSource })
             }
@@ -189,7 +189,7 @@ Page {
                     font.pixelSize: Theme.fontSizeLarge
                     // Translation in ProfilePage.qml
                     label: qsTrId("whisperfish-profile-joined-name")
-                    text: recipient.name
+                    text: recipient.name || recipient.e164 || ""
                 }
 
                 IconButton {
@@ -221,12 +221,15 @@ Page {
                 font.pixelSize: Theme.fontSizeMedium
                 // Translation in ProfilePage.qml
                 label: qsTrId("whisperfish-profile-uuid")
-                text: recipient.uuid
+                text: recipient.uuid || ""
             }
 
 
             Label {
-                visible: recipient.uuid == null || recipient.uuid == "00000000-0000-0000-0000-000000000000"
+                // A contact found by phone number has no account ID until they
+                // first reply; it is only broken if there is no number either.
+                visible: (recipient.uuid == null || recipient.uuid == "00000000-0000-0000-0000-000000000000")
+                    && !recipient.e164
                 anchors {
                     left: parent.left
                     right: parent.right
@@ -273,7 +276,7 @@ Page {
                 font.pixelSize: Theme.fontSizeMedium
                 // Translation in ProfilePage.qml
                 label: qsTrId("whisperfish-profile-about")
-                text: recipient.about
+                text: recipient.about || ""
             }
 
             ExpiringMessagesComboBox {
