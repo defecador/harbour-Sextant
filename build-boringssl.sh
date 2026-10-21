@@ -1,8 +1,8 @@
 #!/bin/bash
-# Cross-compiles BoringSSL's libcrypto.a/libssl.a for aarch64 Sailfish OS, to
-# replace ringrtc's `system_ssl` feature (which otherwise links against
-# whatever OpenSSL happens to win the linker's native-library search -- see
-# boringssl/WHY-BORINGSSL.md for the full story).
+# Cross-compiles BoringSSL for Sailfish OS (aarch64 or armv7hl), with every
+# symbol prefixed, for libsignal-net's boring-sys (phone-number lookup). It
+# has to be prefixed because the binary also links OpenSSL; see
+# boringssl/WHY-BORINGSSL.md for the full story.
 #
 # Must run inside the Sailfish SDK's CI build image, which ships the real
 # aarch64-meego-linux-gnu cross-toolchain and matching sysroot:
@@ -19,10 +19,8 @@
 # (checked via `go version`) since it's not packaged for this image. Output
 # lands in /out/{lib,include} -- copy that tree to boringssl/aarch64-unknown-linux-gnu/.
 #
-# The same build also serves libsignal-net's `boring-sys` (pulled in by
-# libsignal-service's `cdsi` feature, for phone-number lookup), via
-# BORING_BSSL_PATH in harbour-sextant.spec. boring-sys generates its Rust
-# bindings from these headers, so the source must be the exact commit its
+# Used by boring-sys via BORING_BSSL_PATH in harbour-sextant.spec. It generates
+# its Rust bindings from these headers, so the source must be the exact commit its
 # `deps/boringssl` submodule pins, with its always-applied boring-pq.patch on
 # top. Mount boring-sys's patches/ directory at /patches:
 #
