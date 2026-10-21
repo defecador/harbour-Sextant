@@ -238,6 +238,8 @@ async fn resolve_phone_number(
     // CDSI is Signal's own directory, so the number<->account binding is as
     // trustworthy as it gets; Certain lets it merge with an existing row.
     storage.merge_and_fetch_recipient(Some(number.clone()), aci, pni, TrustLevel::Certain);
+    // New recipients start out unregistered, which blocks sending to them.
+    storage.mark_recipient_registered(service_id, true);
 
     UsernameLookupResult::Resolved {
         service_id,
@@ -318,6 +320,8 @@ async fn persist_and_emit(storage: &Storage, query: String, result: UsernameLook
     if let UsernameLookupResult::Resolved { service_id, name } = &result {
         let recipient = storage.fetch_or_insert_recipient_by_address(service_id);
         storage.set_recipient_username(recipient.id, name.as_str());
+        // New recipients start out unregistered, which blocks sending to them.
+        storage.mark_recipient_registered(*service_id, true);
     }
     emit_lookup(storage, &query, result);
 }
