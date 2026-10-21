@@ -30,14 +30,30 @@
 set -e
 echo "=== started $(date -Is) ==="
 
+# ARCH=aarch64 (default) or armv7hl; run it in the matching SDK image
+# (rust-aarch64-5.0.0.43 / rust-armv7hl-5.0.0.43).
+ARCH=${ARCH:-aarch64}
+case "$ARCH" in
+  aarch64)
+    TRIPLE=aarch64-meego-linux-gnu
+    CMAKE_PROCESSOR=aarch64
+    ARCH_FLAGS="-march=armv8-a+crypto+fp+simd+sha2"  # as the spec's CFLAGS_aarch64
+    ;;
+  armv7hl)
+    TRIPLE=armv7hl-meego-linux-gnueabi
+    CMAKE_PROCESSOR=arm
+    ARCH_FLAGS=""  # the compiler already defaults to ARMv7 + NEON + hard float
+    ;;
+  *) echo "unknown ARCH $ARCH" >&2; exit 1 ;;
+esac
 CROSS=/srv/mer/toolings/SailfishOS-5.0.0.43/opt/cross/bin
-SYSROOT=/srv/mer/targets/SailfishOS-5.0.0.43-aarch64
-SB2_TARGET=SailfishOS-5.0.0.43-aarch64
+SYSROOT=/srv/mer/targets/SailfishOS-5.0.0.43-$ARCH
+SB2_TARGET=SailfishOS-5.0.0.43-$ARCH
 
 git config --global --add safe.directory '*'
 
 echo "=== toolchain check ==="
-"$CROSS/aarch64-meego-linux-gnu-gcc" --version | head -1
+"$CROSS/$TRIPLE-gcc" --version | head -1
 go version
 sudo zypper --non-interactive install -y cmake ninja 2>&1 | tail -5
 cmake --version | head -1
@@ -73,21 +89,21 @@ git apply -v --whitespace=fix /patches/boring-pq.patch
 mkdir -p "$WORK/sb2-wrappers"
 cat > "$WORK/sb2-wrappers/cc" <<WRAP
 #!/bin/sh
-exec sb2 -t $SB2_TARGET -- $CROSS/aarch64-meego-linux-gnu-gcc "\$@"
+exec sb2 -t $SB2_TARGET -- $CROSS/$TRIPLE-gcc "\$@"
 WRAP
 cat > "$WORK/sb2-wrappers/c++" <<WRAP
 #!/bin/sh
-exec sb2 -t $SB2_TARGET -- $CROSS/aarch64-meego-linux-gnu-g++ "\$@"
+exec sb2 -t $SB2_TARGET -- $CROSS/$TRIPLE-g++ "\$@"
 WRAP
 chmod +x "$WORK/sb2-wrappers/cc" "$WORK/sb2-wrappers/c++"
 
 cat > "$WORK/toolchain.cmake" <<EOF
 set(CMAKE_SYSTEM_NAME Linux)
-set(CMAKE_SYSTEM_PROCESSOR aarch64)
+set(CMAKE_SYSTEM_PROCESSOR $CMAKE_PROCESSOR)
 set(CMAKE_C_COMPILER $WORK/sb2-wrappers/cc)
 set(CMAKE_CXX_COMPILER $WORK/sb2-wrappers/c++)
-set(CMAKE_AR $CROSS/aarch64-meego-linux-gnu-ar)
-set(CMAKE_RANLIB $CROSS/aarch64-meego-linux-gnu-ranlib)
+set(CMAKE_AR $CROSS/$TRIPLE-ar)
+set(CMAKE_RANLIB $CROSS/$TRIPLE-ranlib)
 set(CMAKE_SYSROOT $SYSROOT)
 set(CMAKE_FIND_ROOT_PATH $SYSROOT)
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
@@ -97,8 +113,8 @@ set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 # harbour-sextant.spec's CFLAGS_aarch64_unknown_linux_gnu). Not load-bearing
 # for correctness since OPENSSL_NO_ASM disables the perlasm-generated
 # NEON/crypto-extension code paths, but keeps codegen consistent.
-set(CMAKE_C_FLAGS_INIT "-march=armv8-a+crypto+fp+simd+sha2")
-set(CMAKE_CXX_FLAGS_INIT "-march=armv8-a+crypto+fp+simd+sha2")
+set(CMAKE_C_FLAGS_INIT "$ARCH_FLAGS")
+set(CMAKE_CXX_FLAGS_INIT "$ARCH_FLAGS")
 EOF
 
 # BoringSSL's function names collide with OpenSSL's, which this binary also
