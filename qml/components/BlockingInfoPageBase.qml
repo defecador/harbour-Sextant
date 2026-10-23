@@ -2,7 +2,7 @@ import QtQuick 2.2
 import Sailfish.Silica 1.0
 
 /*!
-  This page shows an icon (Whisperfish by default), a centered
+  This page shows an icon (Sextant by default), a centered
   label with description, custom content, and an optional
   detailed description at the end. All user navigation is blocked.
 */

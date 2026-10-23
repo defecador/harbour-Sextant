@@ -2,7 +2,7 @@ use anyhow::Context;
 
 fn main() -> anyhow::Result<()> {
     let salt = std::fs::read("salt").context("execute this program in the `db` subdirectory")?;
-    let password = rpassword::prompt_password("Whisperfish storage password: ").unwrap();
+    let password = rpassword::prompt_password("Sextant storage password: ").unwrap();
 
     // Derive database key
     let params = scrypt::Params::new(14, 8, 1).unwrap();

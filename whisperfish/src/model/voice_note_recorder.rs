@@ -71,7 +71,7 @@ fn start_recording(filename: String) -> Recording {
             // Create PlayBin element
             let pulsesrc = gst::ElementFactory::make("pulsesrc")
                 .name("pulsesrc")
-                .property("client-name", "Whisperfish voice note recorder")
+                .property("client-name", "Sextant voice note recorder")
                 .build()
                 .expect("create pulsesrc element");
 

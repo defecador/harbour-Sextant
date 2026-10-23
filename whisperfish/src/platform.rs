@@ -36,12 +36,12 @@ mod sailfish_inner {
         pub fn show_full_screen(&mut self) {}
         pub fn exec(self) {
             panic!(
-                "Whisperfish has been compiled in development mode. The application will not work. Please compile Whisperfish with the `sailfish` feature to have a working application."
+                "Sextant has been compiled in development mode. The application will not work. Please compile Sextant with the `sailfish` feature to have a working application."
             );
         }
         pub fn engine(&mut self) -> &mut QQmlEngine {
             panic!(
-                "Whisperfish has been compiled in development mode. The application will not work. Please compile Whisperfish with the `sailfish` feature to have a working application."
+                "Sextant has been compiled in development mode. The application will not work. Please compile Sextant with the `sailfish` feature to have a working application."
             );
         }
     }

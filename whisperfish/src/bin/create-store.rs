@@ -7,7 +7,7 @@ use whisperfish::{config::SignalConfig, store};
 #[derive(Parser, Debug)]
 #[command(name = "create-store", author, version, about, long_about = None)]
 struct Opts {
-    /// Whisperfish storage password
+    /// Sextant storage password
     #[arg(short, long)]
     password: Option<String>,
 

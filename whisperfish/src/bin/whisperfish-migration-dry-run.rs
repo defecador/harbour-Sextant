@@ -288,7 +288,7 @@ fn print_current_stats(db: &mut SqliteConnection) -> Result<(), anyhow::Error> {
 
 fn main() -> Result<(), anyhow::Error> {
     println!(
-        "This utility will test whether the Whisperfish database will successfully get migrated to the most recent format."
+        "This utility will test whether the Sextant database will successfully get migrated to the most recent format."
     );
     println!(
         "It is a *dry-run*, which practically means we will work on a copy of the original database."
@@ -317,8 +317,8 @@ fn main() -> Result<(), anyhow::Error> {
         .unwrap();
 
     if !result.contains("file is not a database") {
-        println!("We now ask you your Whisperfish password.");
-        let password = rpassword::prompt_password("Whisperfish storage password: ").unwrap();
+        println!("We now ask you your Sextant password.");
+        let password = rpassword::prompt_password("Sextant storage password: ").unwrap();
 
         let db_salt_path = storage.join("db").join("salt");
         let db_key = derive_db_key(&password, &db_salt_path)?;

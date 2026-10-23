@@ -1,8 +1,8 @@
 import QtQuick 2.2
 import Sailfish.Silica 1.0
 
-// Note: This is the Whisperfish Captcha application cover page.
-// Do not use directly within Whisperfish.
+// Note: This is the Sextant Captcha application cover page.
+// Do not use directly within Sextant.
 
 CoverBackground {
     Label {
@@ -13,7 +13,7 @@ CoverBackground {
         }
         horizontalAlignment: Text.AlignHCenter
         // Not seen normally, can be left untranslated
-        text: "Whisperfish\captcha"
+        text: "Sextant\captcha"
     }
 
     Image {

@@ -15,7 +15,7 @@ CoverBackground {
     Label {
         id: placeholderLabel
         visible: sessionList.count === 0
-        text: "Whisperfish"
+        text: "Sextant"
         anchors.centerIn: parent
 
         width: Math.min(parent.width, parent.height) * 0.8
