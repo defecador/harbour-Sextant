@@ -19,6 +19,10 @@ ApplicationWindow
 
     property var notificationMap: ({})
     property var notificationQueue: ([])
+    // Time of the latest message notification. A burst of messages (e.g. the
+    // backlog after a long time offline) should alert once, not once per message.
+    property double lastMessageNotifyMs: 0
+    readonly property int notifyBurstGapMs: 30000
     property var _mainPage: null
 
     // setting this to "true" will block global navigation
@@ -390,6 +394,15 @@ ApplicationWindow
             m.replacesId = first_message.replacesId
             m.itemCount = first_message.itemCount + 1
         }
+
+        // Only the first notification of a burst gets sound/vibration/screen
+        // wake; the rest are delivered silently until things go quiet for a while.
+        var nowMs = Date.now()
+        if (nowMs - lastMessageNotifyMs < notifyBurstGapMs && m.category !== "harbour-sextant-message-quiet") {
+            m.category = "harbour-sextant-message-quiet"
+            m.urgency = Notification.Low
+        }
+        lastMessageNotifyMs = nowMs
 
         var name = getRecipientName(data.senderE164, undefined, data.senderName)
         var contactName = data.isGroup ? data.sessionName : name
